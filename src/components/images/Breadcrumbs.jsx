@@ -22,7 +22,8 @@ function GCSBreadcrumb({ currentPath, setCurrentPath, rootPrefix }) {
         .filter((p) => p && p !== "uploads") // skip empty & "uploads"
     : [];
 
-  let acc = rootPrefix || "";
+  // "uploads" is hidden from the trail but must stay in the path
+  let acc = rootPrefix || "uploads";
 
   return (
     <Breadcrumb className="w-full flex overflow-x-auto">

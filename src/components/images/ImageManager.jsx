@@ -15,12 +15,6 @@ function ensureTrailingSlash(p) {
   return p.endsWith("/") ? p : p + "/";
 }
 
-function joinPath(prefix, name) {
-  if (!prefix) return name;
-  const p = ensureTrailingSlash(prefix);
-  return `${p}${name}`;
-}
-
 function getFilenameFromItem(item) {
   return item.filename ?? item.name?.split("/").pop() ?? item.name;
 }
@@ -125,13 +119,13 @@ const ImageManager = ({ initialPath = "", currentUser }) => {
     fetchItems(next);
   }
 
-  const deleteByName = async (filename) => {
+  // The main page lists images from every folder, so always use the full path.
+  const deleteByPath = async (fullPath) => {
     const token = localStorage.getItem("token");
     if (!token) {
       toast.error("Not logged in.");
       return;
     }
-    const fullPath = joinPath(currentPath, filename);
     try {
       setDeleting(true);
       // const r = await fetch("/api/images", {
@@ -240,12 +234,11 @@ const ImageManager = ({ initialPath = "", currentUser }) => {
           {items
             .filter((i) => i.type === "image")
             .map((img) => {
-              const filename = getFilenameFromItem(img);
               return (
                 <ImageComponent
                   key={img.name}
                   imageUrl={img.url || img.publicUrl}
-                  onDelete={() => deleteByName(filename)}
+                  onDelete={() => deleteByPath(img.name)}
                   onDownload={() => downloadItem(img)}
                   downloading={downloading}
                   deleting={deleting}
@@ -259,7 +252,6 @@ const ImageManager = ({ initialPath = "", currentUser }) => {
           {items
             .filter((i) => i.type === "file")
             .map((file) => {
-              const filename = getFilenameFromItem(file);
               return (
                 <FileCard
                   key={file.name}
@@ -267,7 +259,7 @@ const ImageManager = ({ initialPath = "", currentUser }) => {
                   url={file.url}
                   onDownload={() => downloadItem(file)}
                   downloading={downloading}
-                  onDelete={() => deleteByName(filename)}
+                  onDelete={() => deleteByPath(file.name)}
                 />
               );
             })}
