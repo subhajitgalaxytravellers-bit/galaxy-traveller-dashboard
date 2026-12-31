@@ -1,5 +1,5 @@
 // DynamicForm.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { IconSettings } from '@tabler/icons-react';
 import EditorHeader from '@/components/EditorHeader';
 import SavePublishActions from '@/components/SavePublishActions';
@@ -10,6 +10,12 @@ import { toast } from 'react-toastify';
 import { getByPath, setByPath } from '@/hooks/use-path';
 import RelationInput from '@/components/fields/RelationInput';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { labelFor } from '@/lib/naming';
+import { IconExternalLink } from '@tabler/icons-react';
+
+// Public website, for "View on site" links
+const SITE_URL = (import.meta.env?.VITE_SITE_URL || 'https://galaxytravellers.com').replace(/\/$/, '');
+const SITE_PATHS = { tour: 'tour', blog: 'blog', destination: 'destination' };
 import ConfigForm from '@/components/dynamic/ConfigForm';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useCurrentUser } from '@/hooks/use-currentuser';
@@ -32,11 +38,27 @@ export default function DynamicForm({
   const [values, setValues] = useState(initialValues || {});
   const [layout, setLayout] = useState(schema.map((f) => f.key));
   const [mode, setMode] = useState('form');
+  // Last saved/loaded snapshot, to warn before leaving with unsaved edits
+  const [baseline, setBaseline] = useState(() => JSON.stringify(initialValues || {}));
+  const [touched, setTouched] = useState(false);
+  const isDirty = touched && JSON.stringify(values || {}) !== baseline;
+  useEffect(() => {
+    setBaseline(JSON.stringify(initialValues || {}));
+  }, [initialValues]);
+  useEffect(() => {
+    if (!isDirty) return undefined;
+    const warn = (e) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [isDirty]);
   const [errors, setErrors] = useState({});
   const navigate = useNavigate();
   const { can } = usePermissions();
   const [pagesByKey, setPagesByKey] = useState({}); // { [fieldKey]: totalPages }
-  const { data: currentUser } = useCurrentUser();
+  useCurrentUser();
   const [pendingRelations, setPendingRelations] = useState({});
 
   // Fetch the whole path
@@ -52,8 +74,25 @@ export default function DynamicForm({
 
   const params = useParams();
   const isCategoryForm = modelKey === 'category' || modelKey === 'categories';
+  // Plain (non-search) option loads are shared per field: the form, each
+  // picker and each repeated row all ask once instead of once per mount.
+  const optionsReqRef = useRef({});
+  const fetchOptionsForField = (field, opts = {}) => {
+    const cacheable = opts.search === undefined;
+    const cache = optionsReqRef.current;
+    if (cacheable && cache[field.key]) return cache[field.key];
+    const req = loadOptionsForField(field, opts);
+    if (cacheable) {
+      cache[field.key] = req;
+      req.then((res) => {
+        if (!res) delete cache[field.key]; // failed: allow a retry
+      });
+    }
+    return req;
+  };
+
   // --- Fetcher uses field.ref when optionsEndpoint is missing ---
-  const fetchOptionsForField = async (field, opts = {}) => {
+  const loadOptionsForField = async (field, opts = {}) => {
     const key = field.key;
     const limit = opts.limit || 20;
     const search = opts.search || '';
@@ -137,7 +176,7 @@ export default function DynamicForm({
       return { totalPages, page };
     } catch (e) {
       console.error(`❌ Failed to load options for ${key}`, e);
-      toast.error(`Failed to load options for ${key}: ${e?.message}`);
+      toast.error(`Couldn't load ${labelFor(field).toLowerCase()} options. ${e?.message || ''}`);
       setOptionsByKey((s) => ({
         ...s,
         [key]: page > 1 ? s[key] || [] : [],
@@ -189,10 +228,26 @@ export default function DynamicForm({
   // restore layout
   useEffect(() => {
     const raw = localStorage.getItem(lsKey);
-    if (raw) setLayout(JSON.parse(raw));
+    if (!raw) return;
+    try {
+      const saved = JSON.parse(raw);
+      if (!Array.isArray(saved)) return;
+      const keys = schema.map((f) => f.key);
+      setLayout([
+        ...saved.filter((k) => keys.includes(k)),
+        ...keys.filter((k) => !saved.includes(k)),
+      ]);
+    } catch {
+      // ignore a corrupt saved layout
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lsKey]);
 
   const updateValue = (key, val) => {
+    setTouched(true);
+    if (key) {
+      setErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
+    }
     if (key === '') {
       // If key is empty, just set the whole value
       setValues(val);
@@ -237,7 +292,6 @@ export default function DynamicForm({
     if (isBooking) {
       // ---- BOOKING LOGIC ----
 
-      console.log('Booking Payload:', payload, meta);
       switch (meta) {
         case 'confirm': // Confirm
           status = 'confirmed';
@@ -291,11 +345,13 @@ export default function DynamicForm({
 
     // ----- VALIDATION -----
     const errors = [];
+    const fieldErrors = {};
     schema.forEach((field) => {
       const value = payload[field.key];
 
       if (field.required && !value) {
-        errors.push(`${field.label || field.key} is required.`);
+        errors.push(`${labelFor(field)} is required.`);
+        fieldErrors[field.key] = 'This field is required.';
       }
 
       if (
@@ -304,19 +360,14 @@ export default function DynamicForm({
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
       ) {
         errors.push('Email is invalid.');
+        fieldErrors[field.key] = 'Enter a valid email address.';
       }
 
       if (field.key === 'contact' && value && value.length < 10) {
         errors.push('Contact number must be at least 10 digits.');
+        fieldErrors[field.key] = 'Use at least 10 digits.';
       }
     });
-
-    console.log(
-      'Validation errors',
-      payload,
-      payload['paymentConfig.partial.enabled'],
-      errors,
-    );
 
     // ---- CONDITIONAL VALIDATION (correct position) ----
     const partialEnabled = getByPath(payload, 'paymentConfig.partial.enabled');
@@ -336,6 +387,14 @@ export default function DynamicForm({
     }
 
     if (errors.length > 0) {
+      // Show each problem under its field as well as in a toast, and bring the first into view
+      setErrors(fieldErrors);
+      const firstKey = Object.keys(fieldErrors)[0];
+      if (firstKey) {
+        document
+          .querySelector(`[data-field="${firstKey}"]`)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
       errors.forEach((e) => toast.error(e));
       return;
     }
@@ -363,7 +422,6 @@ export default function DynamicForm({
       let payloadToSend = structuredClone(payload);
       payloadToSend = unflattenDotKeys(payloadToSend);
 
-      console.log('Submitting payload', payloadToSend, schema);
 
       // ----- MAIN SAVE -----
       const method = (propMethod || 'POST').toUpperCase();
@@ -425,6 +483,8 @@ export default function DynamicForm({
         else if (status === 'rejected') toast.success('Rejected successfully');
       }
 
+      setBaseline(JSON.stringify(values || {}));
+      setTouched(false);
       onSubmit && onSubmit(saved);
 
       type === 'single'
@@ -441,8 +501,10 @@ export default function DynamicForm({
   // 2) Wrapper that accepts either an event (form submit) OR a meta payload (SavePublishActions)
   const handleSubmit = (eOrMeta, maybeReason) => {
     if (eOrMeta && typeof eOrMeta.preventDefault === 'function') {
+      // Pressing Enter in a field must not save: an action-less save used to
+      // store content as an unpublished draft, or reset a booking to pending.
       eOrMeta.preventDefault();
-      return doSubmit(); // normal form submit
+      return undefined;
     }
     // called from SavePublishActions with a meta payload
 
@@ -498,9 +560,24 @@ export default function DynamicForm({
       <EditorHeader
         status={resolvedStatus}
         title={title}
-        onBack={() => history.back()}
+        onBack={() =>
+          window.history.length > 1
+            ? navigate(-1)
+            : navigate(type === 'single' ? '/' : `/content/${modelKey}`)
+        }
         editButton={
           <div className='flex gap-2'>
+            {SITE_PATHS[modelKey] && values?.slug && (values?.published || values?.status === 'published') && (
+              <Button type='button' variant='outline' size='sm' asChild>
+                <a
+                  href={`${SITE_URL}/${SITE_PATHS[modelKey]}/${values.slug}`}
+                  target='_blank'
+                  rel='noopener noreferrer'>
+                  <IconExternalLink className='h-4 w-4' />
+                  View on site
+                </a>
+              </Button>
+            )}
             {mode === 'form' && (
               <Button
                 type='button'
@@ -520,9 +597,9 @@ export default function DynamicForm({
         {mode === 'form' ? (
           <>
             <form className='w-full flex max-w-screen' onSubmit={handleSubmit}>
-              <div className='grid w-full grid-cols-2 gap-4 px-6'>
+              <div className='grid w-full grid-cols-1 gap-4 px-4 md:grid-cols-2 md:px-6'>
                 {isCategoryForm && values?.type === 'region' && (
-                  <div className='col-span-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-200'>
+                  <div className='md:col-span-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-200'>
                     Assign tours to the region category itself for region pages. Adding tours only to the parent tour group will not make them appear on the region page.
                   </div>
                 )}
@@ -569,29 +646,29 @@ export default function DynamicForm({
                     field.key === 'heroSlide' ||
                     field.key === 'group' ||
                     field.key === 'review'
-                      ? 'col-span-2'
+                      ? 'md:col-span-2'
                       : ''; // span 2 columns if width is 100%
                   return (
                     <div
                       key={id}
                       className={`flex flex-col gap-1 ${fieldClass}`} // Apply the full-width class here
                       data-field={field.key}>
-                      <label className='font-medium text-gray-700 dark:text-gray-300 text-sm'>
-                        {field.label || field.key}
+                      <label className='text-sm font-medium text-foreground'>
+                        {labelFor(field)}
                         {field.required && (
-                          <span className='ml-1 text-red-600'>*</span>
+                          <span className='ml-1 text-destructive'>*</span>
                         )}
                       </label>
                       <div
                         className={
-                          hasError ? 'ring-2 ring-red-500 rounded-md p-1' : ''
+                          hasError ? 'ring-2 ring-destructive rounded-md p-1' : ''
                         }>
                         {isRelation ? (
                           <>
                             <RelationInput
                               fieldKey={field.key}
                               nameKey={resolvedNameKey}
-                              label={field.label || field.key}
+                              label={labelFor(field)}
                               onChange={updateValue}
                               options={optionsByKey[field.key]} // dynamically fetched options
                               value={values[field.key]}
@@ -646,7 +723,7 @@ export default function DynamicForm({
                       </div>
 
                       {hasError && (
-                        <p className='text-xs text-red-600'>
+                        <p className='text-xs text-destructive'>
                           {errors[field.key]}
                         </p>
                       )}
@@ -654,7 +731,7 @@ export default function DynamicForm({
                   );
                 })}
               </div>
-              <div className='w-full max-w-xs pt-6'>
+              <div className='sticky top-4 w-full max-w-xs self-start pt-6'>
                 <SavePublishActions
                   orientation='row'
                   fullWidth={false}
@@ -662,11 +739,19 @@ export default function DynamicForm({
                   onAction={(meta, reason) => handleSubmit(meta, reason)}
                   /* ---------- COMMON ---------- */
                   showSave={true}
-                  saveLabel={modelKey === 'booking' ? 'Save (Pending)' : 'Save'}
+                  saveLabel={
+                    modelKey === 'booking'
+                      ? 'Save (Pending)'
+                      : type === 'single'
+                        ? 'Save'
+                        : 'Save as draft'
+                  }
                   /* ---------- BOOKING ---------- */
-                  showConfirm={modelKey === 'booking'}
+                  showConfirm={modelKey === 'booking' && resolvedStatus !== 'confirmed'}
                   confirmLabel='Confirm Booking'
-                  showCancel={modelKey === 'booking' && !!initialValues}
+                  showCancel={
+                    modelKey === 'booking' && !!initialValues && resolvedStatus !== 'cancelled'
+                  }
                   cancelLabel='Cancel Booking'
                   /* ---------- NON-BOOKING MODELS ---------- */
                   showPublish={
@@ -674,6 +759,7 @@ export default function DynamicForm({
                   }
                   publishLabel='Publish'
                   showReject={
+                    type !== 'single' &&
                     modelKey !== 'booking' &&
                     !['blog', 'tour'].includes(modelKey) &&
                     can(modelKey, 'reject')

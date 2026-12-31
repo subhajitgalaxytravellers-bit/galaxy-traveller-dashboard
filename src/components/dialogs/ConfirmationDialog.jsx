@@ -20,7 +20,7 @@ export function ConfirmationDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px] border border-gray-300 dark:border-gray-700 ">
+      <DialogContent className="sm:max-w-[425px] border border-border ">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
@@ -31,7 +31,7 @@ export function ConfirmationDialog({
           </Button>
           <Button
             variant=""
-            className="bg-red-600 hover:bg-red-700 text-white  "
+            className="bg-destructive hover:bg-destructive/90 text-white  "
             onClick={() => {
               onConfirm();
               onOpenChange(false);

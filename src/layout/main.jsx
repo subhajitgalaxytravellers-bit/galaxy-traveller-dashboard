@@ -9,6 +9,7 @@ import { useCurrentUser } from '@/hooks/use-currentuser';
 import { useRoleId } from '@/hooks/use-role';
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
+import { pluralLabel } from '@/lib/naming';
 
 const AUTH_PREFIXES = ['/auth', '/login', '/signup'];
 
@@ -77,7 +78,7 @@ export default function MainLayout() {
   const toItem = (m) => {
     const type = getType(m);
     return {
-      title: m.name || m.key,
+      title: type === 'collection' ? pluralLabel(m.name || m.key) : m.name || m.key,
       to: type === 'collection' ? `/content/${m.key}` : `/single/${m.key}`,
       icon: m?.ui?.icon || 'IconFolder',
       key: m.key,
@@ -196,12 +197,12 @@ export default function MainLayout() {
     global?.brandName ??
     'Galaxy Travellers',
   ).trim();
-  const sidebarTitle = `${globalName || 'Galaxy Travellers'}.`;
+  const sidebarTitle = (globalName || 'Galaxy Travellers').replace(/\.+$/, '');
 
   return (
     <SidebarProvider>
       <ThemeProvider>
-        <div className='flex h-screen w-screen'>
+        <div className='flex h-screen w-screen bg-background text-foreground'>
           {!hideSidebar && (
             <AppSidebar
               title={sidebarTitle}

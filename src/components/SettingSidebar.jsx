@@ -11,14 +11,14 @@ export default function SettingsSidebar({
   return (
     <aside
       className={[
-        "w-64 shrink-0 border-r bg-white dark:bg-gray-900",
+        "w-64 shrink-0 border-r bg-card",
         "min-h-[calc(100vh-0px)]", // keep full height in shells
         className,
       ].join(" ")}
     >
       {/* Header */}
-      <div className="h-14 flex items-center px-5 border-b border-gray-200 dark:border-gray-700">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-500">
+      <div className="h-14 flex items-center px-5 border-b border-border">
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
           {title}
         </h2>
       </div>
@@ -34,10 +34,10 @@ export default function SettingsSidebar({
                   className={[
                     "relative group flex items-center gap-3 rounded-xl px-4 py-2.5",
                     "text-sm font-medium transition-all duration-200",
-                    "outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40",
+                    "outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
                     isActive
-                      ? "bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-gray-100 shadow-sm"
-                      : "text-gray-700 hover:bg-gray-50 hover:shadow-sm hover:translate-x-[2px] dark:text-gray-300 dark:hover:bg-gray-800",
+                      ? "bg-muted text-foreground shadow-sm"
+                      : "text-foreground/80 hover:bg-muted hover:shadow-sm hover:translate-x-[2px]",
                   ].join(" ")}
                   aria-current={isActive ? "page" : undefined}
                 >
@@ -59,8 +59,8 @@ export default function SettingsSidebar({
                       "grid place-items-center h-8 w-8 rounded-lg border",
                       "transition-all duration-200",
                       isActive
-                        ? "bg-white dark:bg-gray-700 border-gray-200 dark:border-gray-600"
-                        : "bg-gray-50 border-gray-200 dark:bg-gray-800 dark:border-gray-600 group-hover:bg-white dark:group-hover:bg-gray-700",
+                        ? "bg-card border-border"
+                        : "bg-muted border-border group-hover:bg-card",
                     ].join(" ")}
                   >
                     {Icon ? (

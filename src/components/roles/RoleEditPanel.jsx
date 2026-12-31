@@ -208,10 +208,10 @@ export default function RoleEditPanel() {
             {/* Basic fields */}
             <div className='grid grid-cols-1 lg:grid-cols-12 gap-6'>
               {/* LEFT: Role name */}
-              <div className='lg:col-span-6 h-fit group rounded-2xl ring-1 ring-black/5 dark:ring-white/10 bg-white/70 dark:bg-gray-900/60 p-4 md:p-5 transition hover:ring-black/10 dark:hover:ring-white/20 focus-within:ring-indigo-500/25'>
+              <div className='lg:col-span-6 h-fit group rounded-2xl ring-1 ring-black/5 dark:ring-white/10 bg-white/70 p-4 md:p-5 transition hover:ring-black/10 dark:hover:ring-white/20 focus-within:ring-ring/25'>
                 <Label
                   htmlFor='name'
-                  className='text-xs font-medium text-gray-600 dark:text-gray-400'>
+                  className='text-xs font-medium text-foreground/80'>
                   Role name
                 </Label>
                 <Input
@@ -225,10 +225,10 @@ export default function RoleEditPanel() {
               </div>
 
               {/* RIGHT: Description */}
-              <div className='lg:col-span-6 group rounded-2xl ring-1 ring-black/5 dark:ring-white/10 bg-white/70 dark:bg-gray-900/60 p-4 md:p-5 transition hover:ring-black/10 dark:hover:ring-white/20 focus-within:ring-indigo-500/25'>
+              <div className='lg:col-span-6 group rounded-2xl ring-1 ring-black/5 dark:ring-white/10 bg-white/70 p-4 md:p-5 transition hover:ring-black/10 dark:hover:ring-white/20 focus-within:ring-ring/25'>
                 <Label
                   htmlFor='desc'
-                  className='text-xs font-medium text-gray-600 dark:text-gray-400'>
+                  className='text-xs font-medium text-foreground/80'>
                   Description
                 </Label>
                 <Textarea
@@ -290,9 +290,9 @@ export default function RoleEditPanel() {
 /* ---------- Small reusable grid ---------- */
 function PermissionsGrid({ loading, models, permissions, onToggle }) {
   return (
-    <div className='rounded-xl bg-white/60 dark:bg-gray-900/50 ring-1 ring-black/5 dark:ring-white/10 p-3'>
+    <div className='rounded-xl bg-white/60 ring-1 ring-black/5 dark:ring-white/10 p-3'>
       <div className='min-w-[680px]'>
-        <div className='grid grid-cols-6 items-center px-3 py-2 text-xs font-semibold uppercase tracking-wide text-gray-500'>
+        <div className='grid grid-cols-6 items-center px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground'>
           <div className='text-left'>Model</div>
           <div className='text-center'>Create</div>
           <div className='text-center'>Read</div>
@@ -315,7 +315,7 @@ function PermissionsGrid({ loading, models, permissions, onToggle }) {
             return (
               <div
                 key={m.key}
-                className='grid grid-cols-6 items-center px-3 py-2 text-sm border-t border-black/5 dark:border-white/10'>
+                className='grid grid-cols-6 items-center px-3 py-2 text-sm border-t border-black/5'>
                 <div className='truncate font-medium' title={m.name || m.key}>
                   {m.name || m.key}
                 </div>

@@ -12,7 +12,7 @@ export default function ApiPreview({
   }
 
   const Line = ({ children }) => (
-    <div className="font-mono bg-zinc-50 dark:bg-zinc-900 border rounded px-2 py-1 mb-1 text-xs">
+    <div className="font-mono bg-muted border rounded px-2 py-1 mb-1 text-xs">
       {children}
     </div>
   );

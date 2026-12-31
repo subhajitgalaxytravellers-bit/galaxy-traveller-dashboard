@@ -40,7 +40,7 @@ function RoleCard({
 
   return (
     <>
-      <div className="rounded-xl border border-transparent ring-1 ring-black/5 dark:ring-white/10 bg-white/70 dark:bg-gray-900/60 hover:shadow-sm transition">
+      <div className="rounded-xl border border-transparent ring-1 ring-black/5 dark:ring-white/10 bg-white/70 hover:shadow-sm transition">
         <div className="p-3">
           <div className="flex items-start gap-2">
             <div className="min-w-0 flex-1">
@@ -50,7 +50,7 @@ function RoleCard({
                 </div>
                 {role.isSystem && (
                   <span
-                    className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded border border-black/5 dark:border-white/10"
+                    className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded border border-black/5"
                     title="System role"
                   >
                     <IconShieldLock className="h-3.5 w-3.5 opacity-70" />
@@ -58,10 +58,10 @@ function RoleCard({
                   </span>
                 )}
               </div>
-              <p className="mt-1 text-xs text-gray-600 dark:text-gray-400 line-clamp-2">
+              <p className="mt-1 text-xs text-foreground/80 line-clamp-2">
                 {role.description || "—"}
               </p>
-              <div className="mt-2 inline-flex items-center gap-1 text-[11px] text-gray-500">
+              <div className="mt-2 inline-flex items-center gap-1 text-[11px] text-muted-foreground">
                 <IconUsers className="h-3.5 w-3.5" />
                 <span>{role.userCount ?? 0} users</span>
               </div>
@@ -71,7 +71,7 @@ function RoleCard({
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
-                    className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+                    className="p-1.5 rounded-lg hover:bg-muted"
                     aria-label="Open menu"
                   >
                     <IconDotsVertical className="h-4 w-4" />
@@ -96,7 +96,7 @@ function RoleCard({
                   {canDeleteThis && (
                     <DropdownMenuItem
                       onClick={() => setConfirmAction("delete")}
-                      className="gap-2 text-red-600 focus:text-red-600"
+                      className="gap-2 text-destructive focus:text-destructive"
                     >
                       <IconTrash className="h-4 w-4" />
                       Delete

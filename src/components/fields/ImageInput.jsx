@@ -105,7 +105,7 @@ export default function ImageInputSingle({
         {/* Tile: either image or choose button */}
         {value ? (
           <figure
-            className={`relative overflow-hidden rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 ${tileSize}`}
+            className={`relative overflow-hidden rounded-lg border border-border bg-card ${tileSize}`}
           >
             <img
               src={value}
@@ -145,10 +145,10 @@ export default function ImageInputSingle({
                 type="button"
                 disabled={disabled}
                 className={[
-                  "rounded-lg border border-dashed border-gray-300 dark:border-gray-700",
-                  "hover:border-gray-400 dark:hover:border-gray-500",
-                  "bg-white/60 dark:bg-gray-900/60",
-                  "grid place-items-center text-sm text-gray-600 dark:text-gray-300",
+                  "rounded-lg border border-dashed border-border",
+                  "hover:border-border",
+                  "bg-white/60",
+                  "grid place-items-center text-sm text-foreground/80",
                   tileSize,
                   disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer",
                 ].join(" ")}
@@ -176,10 +176,10 @@ export default function ImageInputSingle({
               />
 
               {/* Picker + Preview Area */}
-              <div className="rounded-lg border border-gray-200 dark:border-gray-800 p-4 space-y-3">
+              <div className="rounded-lg border border-border p-4 space-y-3">
                 {!file ? (
                   <div className="flex items-center justify-between gap-2">
-                    <div className="text-sm text-gray-600 dark:text-gray-300">
+                    <div className="text-sm text-foreground/80">
                       Click the button to select an image.
                     </div>
                     <Button
@@ -193,10 +193,10 @@ export default function ImageInputSingle({
                   </div>
                 ) : (
                   <>
-                    <div className="text-sm text-gray-600 dark:text-gray-300">
+                    <div className="text-sm text-foreground/80">
                       Preview
                     </div>
-                    <figure className="relative overflow-hidden rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 w-full aspect-square">
+                    <figure className="relative overflow-hidden rounded-lg border border-border bg-card w-full aspect-square">
                       <img
                         src={file.preview}
                         alt="preview"
@@ -224,7 +224,7 @@ export default function ImageInputSingle({
                 <Button
                   onClick={importNow}
                   disabled={uploading || !file}
-                  className="gap-2 bg-indigo-600 text-white hover:bg-indigo-700"
+                  className="gap-2 bg-primary text-white hover:bg-primary/90"
                 >
                   {uploading ? "Uploading…" : "Upload"}
                 </Button>

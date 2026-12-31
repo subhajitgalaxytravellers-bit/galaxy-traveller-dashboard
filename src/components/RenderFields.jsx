@@ -11,6 +11,7 @@ import { PrimitiveArrayField } from "./PrimitiveArrayField";
 import { ImageField, MultiImageField } from "./images/ImagePickerDialog";
 import { getByPath } from "@/hooks/use-path";
 import VideoField from "./fields/VideoField";
+import { labelFor } from "@/lib/naming";
 
 /* -------------------------------- renderer ------------------------------- */
 const renderField = (
@@ -23,7 +24,7 @@ const renderField = (
   optionsByKey
 ) => {
   const { key, type, label, fields } = mergeField;
-  const pretty = String(label ?? key ?? ""); // never "undefined"
+  const pretty = labelFor(mergeField); // readable, never "undefined"
 
   const initial = type === "object" ? {} : "";
   const val = getByPath(values, key, initial);
@@ -157,9 +158,16 @@ const renderField = (
 
     case "object":
       return (
-        <div className="grid grid-cols-2 gap-4 w-full p-3 rounded-md border border-gray-200 dark:border-gray-800  bg-gray-50 dark:bg-gray-900">
+        <div className="grid w-full grid-cols-1 gap-4 rounded-lg border border-border bg-muted/40 p-4 md:grid-cols-2">
           {(fields || []).map((sub) => (
-            <div key={sub.key}>{renderField(sub, values, updateValue)}</div>
+            <div key={sub.key} className="grid min-w-0 content-start gap-1.5">
+              {!["boolean", "switch"].includes(String(sub.type).toLowerCase()) && (
+                <span className="text-xs font-medium text-muted-foreground">
+                  {labelFor(sub)}
+                </span>
+              )}
+              {renderField(sub, values, updateValue)}
+            </div>
           ))}
         </div>
       );
@@ -193,7 +201,7 @@ const renderField = (
       }
       // fallback read-only
       return (
-        <span className="text-sm text-gray-700 dark:text-gray-300">
+        <span className="text-sm text-foreground/80">
           {String(val ?? "")}
         </span>
       );

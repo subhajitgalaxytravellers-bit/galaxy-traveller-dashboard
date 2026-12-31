@@ -9,6 +9,7 @@ import {
 import renderField from "@/components/RenderFields";
 import { setByPath } from "@/hooks/use-path";
 import RelationInput from "./RelationInput";
+import { labelFor } from "@/lib/naming";
 
 // Safely escape a string for use in RegExp
 function escapeRegExp(s = "") {
@@ -109,12 +110,12 @@ export default function ObjectArrayField({
           {arrayVal.map((item, idx) => (
             <div
               key={idx}
-              className="relative rounded-xl border bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition"
+              className="relative rounded-xl border bg-card border-border shadow-sm hover:shadow-md transition"
             >
               {/* Header bar (clickable for expand/collapse) */}
               <div
                 onClick={() => toggleExpand(idx)}
-                className={`cursor-pointer h-13 flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800   hover:bg-gray-100 dark:hover:bg-gray-700 transition ${
+                className={`cursor-pointer h-13 flex items-center justify-between p-4 bg-muted   hover:bg-muted transition ${
                   expandedItems[idx] ? "rounded-t-xl" : "rounded-xl"
                 }`}
               >
@@ -133,15 +134,15 @@ export default function ObjectArrayField({
                     e.stopPropagation(); // prevent toggle when clicking remove
                     removeAt(idx);
                   }}
-                  className="p-1 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-600"
+                  className="p-1 rounded-full hover:bg-muted border border-border"
                 >
-                  <IconTrash className="h-4 w-4 text-red-600" />
+                  <IconTrash className="h-4 w-4 text-destructive" />
                 </button>
               </div>
 
               {/* Fields container */}
               {expandedItems[idx] && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 border-t border-gray-200 dark:border-gray-700 auto-rows-auto">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 border-t border-border auto-rows-auto">
                   {relativeFields.map((sub) => {
                     const isRelation = ["relation", "relation[]"].includes(
                       String(sub.type).toLowerCase()
@@ -160,7 +161,7 @@ export default function ObjectArrayField({
                         {isRelation ? (
                           <RelationInput
                             nameKey={resolvedNameKey}
-                            label={sub.label || sub.key}
+                            label={labelFor(sub)}
                             onChange={(fieldKey, v) => updater(sub.key, v)}
                             options={optionsByKey[sub.key] ?? []}
                             value={val[sub.key]}
@@ -192,7 +193,7 @@ export default function ObjectArrayField({
       <button
         type="button"
         onClick={addItem}
-        className="group relative w-full border-dashed border  border-gray-300 dark:border-gray-600 rounded-md py-2 flex items-center justify-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-800 transition"
+        className="group relative w-full border-dashed border  border-border rounded-md py-2 flex items-center justify-center gap-2 hover:bg-muted transition"
       >
         <IconPlus className="h-4 w-4" />
         <span>Add</span>

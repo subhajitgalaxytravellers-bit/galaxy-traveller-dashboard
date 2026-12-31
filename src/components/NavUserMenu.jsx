@@ -48,8 +48,8 @@ function NavUserMenu({ user }) {
     localStorage.removeItem("user");
     localStorage.removeItem("admin_token");
 
-    // optionally redirect
-    window.location.href = "/login";
+    // full reload to /auth (respects VITE_APP_BASE_PATH; there is no /login route)
+    window.location.href = `${import.meta.env.BASE_URL}auth`;
   };
 
   return (
@@ -57,16 +57,16 @@ function NavUserMenu({ user }) {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button
-            className="p-1 rounded-md hover:bg-white/20 outline-none dark:hover:bg-gray-800"
+            className="rounded-md p-1.5 text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
             aria-label="User options"
           >
-            <IconDotsVertical className="h-5 w-5 text-gray-700 dark:text-gray-300" />
+            <IconDotsVertical className="h-5 w-5 text-foreground/80" />
           </button>
         </DropdownMenuTrigger>
 
         <DropdownMenuContent
           align="end"
-          className="w-52 border border-gray-100 dark:border-gray-700"
+          className="w-52 border border-border"
         >
           {/* Theme submenu */}
           <DropdownMenuSub>
@@ -74,7 +74,7 @@ function NavUserMenu({ user }) {
               <IconSun className="h-4 w-4" />
               <span>Theme</span>
             </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent className="border-gray-100 dark:border-gray-700">
+            <DropdownMenuSubContent className="border-border">
               <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
                 <DropdownMenuRadioItem
                   value="light"
@@ -100,14 +100,14 @@ function NavUserMenu({ user }) {
 
           <DropdownMenuItem
             onClick={() => setEditOpen(true)}
-            className="flex items-center gap-2 text-gray-700 dark:text-gray-300"
+            className="flex items-center gap-2 text-foreground/80"
           >
             <IconPencil className="h-4 w-4" />
             Edit Profile
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={() => setOpen(true)}
-            className="flex items-center gap-2 text-red-600"
+            className="flex items-center gap-2 text-destructive"
           >
             <IconLogout className="h-4 w-4" />
             Log out

@@ -189,7 +189,6 @@ export default function AddHereUploader({
           item.file.type
         );
 
-        console.log("uploadUrl", uploadUrl, "path", path);
 
         const token = localStorage.getItem("token");
         if (!token) {
@@ -200,17 +199,8 @@ export default function AddHereUploader({
         // 2. upload file
         await putToSignedUrl(uploadUrl, item.file);
 
-        // 3. finalize (make public)
-        // await fetch("/api/images/finalize", {
-        //   method: "POST",
-        //   headers: {
-        //     "Content-Type": "application/json",
-        //     Authorization: `Bearer ${token}`,
-        //   },
-        //   body: JSON.stringify({ path }),
-        // });
-
-        // await api().post("/api/images/finalize", { path });
+        // 3. make it public, so the saved URL works on the website
+        await api().post("/api/images/make-public", { path });
 
         setFiles((old) => {
           const copy = [...old];
@@ -263,7 +253,7 @@ export default function AddHereUploader({
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="sm:max-w-[720px]  border border-gray-300 dark:border-gray-700">
+      <DialogContent className="sm:max-w-[720px]  border border-border">
         <DialogHeader className="flex flex-row items-center justify-between">
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
@@ -280,22 +270,22 @@ export default function AddHereUploader({
         <div
           onClick={openPicker}
           className={[
-            "mb-3 rounded-md border border-dashed border-gray-300 dark:border-gray-700",
-            "bg-white/60 dark:bg-gray-900/60 p-4 text-center",
-            "text-sm text-gray-600 dark:text-gray-300 cursor-pointer",
+            "mb-3 rounded-md border border-dashed border-border",
+            "bg-white/60 p-4 text-center",
+            "text-sm text-foreground/80 cursor-pointer",
           ].join(" ")}
         >
           Click to select {multiple ? "images" : "an image"} or use “Add more”.
         </div>
 
         {files.length === 0 ? (
-          <div className="text-sm text-gray-500">No images selected yet.</div>
+          <div className="text-sm text-muted-foreground">No images selected yet.</div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
             {files.map((it, idx) => (
               <figure
                 key={idx}
-                className="relative overflow-hidden rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 aspect-square"
+                className="relative overflow-hidden rounded-lg border border-border bg-card aspect-square"
                 title={it.name}
               >
                 <img
@@ -315,7 +305,7 @@ export default function AddHereUploader({
                   </span>
                 )}
                 {it.status === "error" && (
-                  <span className="absolute left-1.5 bottom-1.5 text-[11px] px-1.5 py-0.5 rounded bg-red-600 text-white">
+                  <span className="absolute left-1.5 bottom-1.5 text-[11px] px-1.5 py-0.5 rounded bg-destructive text-white">
                     Failed
                   </span>
                 )}
@@ -354,7 +344,7 @@ export default function AddHereUploader({
           <Button
             onClick={uploadAll}
             disabled={uploading || files.length === 0}
-            className="gap-2 bg-indigo-600 text-white hover:bg-indigo-700"
+            className="gap-2 bg-primary text-white hover:bg-primary/90"
           >
             <IconUpload className="h-4 w-4" />
             {uploading ? "Uploading…" : "Upload"}

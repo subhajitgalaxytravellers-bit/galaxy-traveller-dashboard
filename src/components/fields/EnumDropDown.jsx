@@ -29,7 +29,6 @@ export default function EnumDropdown({
   placeholder = "Select...",
   className = "",
   disabled = false,
-  field,
   compact = false,
 }) {
   // console.log("EnumDropdown", field);
@@ -50,15 +49,15 @@ export default function EnumDropdown({
           disabled={disabled}
         >
           <SelectTrigger
-            className={`w-full capitalize text-sm outline-none focus:outline-none focus:ring-0 bg-gray-100 dark:bg-gray-800 ${pad} border ${
+            className={`w-full capitalize text-sm outline-none focus:outline-none focus:ring-0 bg-muted ${pad} border ${
               disabled
-                ? "border-gray-400"
-                : "border-gray-100 dark:border-gray-700"
+                ? "border-border"
+                : "border-border"
             }`}
           >
             <SelectValue className="capitalize" placeholder={placeholder} />
           </SelectTrigger>
-          <SelectContent className="border border-gray-100 dark:border-gray-800">
+          <SelectContent className="border border-border">
             {normalized.map(({ label, value }) => (
               <SelectItem
                 key={value}
@@ -73,7 +72,7 @@ export default function EnumDropdown({
       </div>
 
       {helperText && (
-        <p className="text-xs text-gray-500 dark:text-gray-400">{helperText}</p>
+        <p className="text-xs text-muted-foreground">{helperText}</p>
       )}
     </div>
   );

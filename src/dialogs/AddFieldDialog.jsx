@@ -127,7 +127,7 @@ export default function AddFieldDialog({
               placeholder="field_key"
               {...register("name", { required: true })}
             />
-            <p className="text-xs text-gray-500">Used in form values object.</p>
+            <p className="text-xs text-muted-foreground">Used in form values object.</p>
           </div>
 
           {/* Placeholder (not for relation necessarily) */}
@@ -148,7 +148,7 @@ export default function AddFieldDialog({
                 placeholder="e.g. destinations"
                 {...register("relationType", { required: true })}
               />
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-muted-foreground">
                 Must match a key in relationOptionsMap.
               </p>
             </div>

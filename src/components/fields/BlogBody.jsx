@@ -13,7 +13,7 @@ const BlogBody = ({ body }) => {
           remarkPlugins={[remarkGfm]}
           components={{
             // --- H2 Renderer ---
-            h2: ({ children, ...props }) => {
+            h2: ({ children }) => {
               const text = getNodeText(children);
               const id = slugify(text);
               return (

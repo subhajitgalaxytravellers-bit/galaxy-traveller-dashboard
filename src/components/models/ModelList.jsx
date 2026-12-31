@@ -18,7 +18,7 @@ export default function ModelList({
 
       {isError && (
         <div className='text-sm rounded-md border p-3 flex items-start gap-2'>
-          <AlertCircle className='h-4 w-4 mt-0.5 text-red-600' />
+          <AlertCircle className='h-4 w-4 mt-0.5 text-destructive' />
           <div>{errorMessage || 'Failed to load /api/schema'}</div>
         </div>
       )}
@@ -26,7 +26,7 @@ export default function ModelList({
       {models?.length > 0 && (
         <div className='rounded-md border overflow-hidden'>
           <table className='min-w-[640px] w-full text-sm'>
-            <thead className='bg-zinc-50 dark:bg-zinc-800'>
+            <thead className='bg-muted'>
               <tr>
                 <th className='px-3 py-2 text-left'>Key</th>
                 <th className='px-3 py-2 text-left'>Name</th>
@@ -40,8 +40,8 @@ export default function ModelList({
                   key={d.key}
                   className={`border-t align-top cursor-pointer ${
                     selectedKey === d.key
-                      ? 'bg-zinc-50/70 dark:bg-zinc-800/50'
-                      : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/50'
+                      ? 'bg-muted/70'
+                      : 'hover:bg-muted'
                   }`}
                   onClick={() => onSelect(d.key)}>
                   <td className='px-3 py-2 font-medium'>{d.key}</td>

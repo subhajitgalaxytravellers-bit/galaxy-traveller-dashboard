@@ -1,11 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
-  CardFooter,
-} from '@/components/ui/card';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -17,7 +11,20 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Header } from '@/components/Header';
-import { IconEye, IconEyeClosed, IconHierarchy3 } from '@tabler/icons-react';
+import {
+  IconAddressBook,
+  IconAlertTriangle,
+  IconBrandWhatsapp,
+  IconChartBar,
+  IconCreditCard,
+  IconEye,
+  IconEyeClosed,
+  IconFileInvoice,
+  IconHierarchy3,
+  IconSend,
+  IconServer,
+  IconTemplate,
+} from '@tabler/icons-react';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
 import {
@@ -31,19 +38,14 @@ import { Loader2 } from 'lucide-react';
 import PermButton from '@/components/guard/PermButton';
 import ExportDialog from '@/components/dialogs/ExportDialog';
 
-export default function SettingsPage() {
-  const [tracking, setTracking] = useState({
-    gtmId: '',
-    fbPixel: '',
-    extraScripts: '',
-  });
-  const [whatsapp, setWhatsapp] = useState({
-    enabled: false,
-    number: '',
-    message: '',
-    position: 'bottom-right',
-  });
-  const [smtp, setSmtp] = useState({
+/* ---------------------------------------------------------------- */
+/* Defaults                                                          */
+/* ---------------------------------------------------------------- */
+
+const DEFAULTS = {
+  tracking: { gtmId: '', fbPixel: '', extraScripts: '' },
+  whatsapp: { enabled: false, number: '', message: '', position: 'bottom-right' },
+  smtp: {
     host: '',
     port: 587,
     username: '',
@@ -51,8 +53,8 @@ export default function SettingsPage() {
     encryption: 'tls',
     fromName: '',
     fromEmail: '',
-  });
-  const [footerContact, setFooterContact] = useState({
+  },
+  contact: {
     contact1: '',
     contact2: '',
     email1: '',
@@ -61,20 +63,15 @@ export default function SettingsPage() {
     location2: '',
     location3: '',
     brief: '',
-  });
-
-  const [emailMessages, setEmailMessages] = useState({
+  },
+  templates: {
     otp: { subject: '', body: '' },
     attachment: { subject: '', body: '' },
     status: { subject: '', body: '' },
     coupon_generic: { subject: '', body: '' },
-  });
-
-  const [razorpay, setRazorpay] = useState({
-    keyId: '',
-    keySecret: '',
-  });
-  const [invoice, setInvoice] = useState({
+  },
+  razorpay: { keyId: '', keySecret: '' },
+  invoice: {
     logoUrl: '',
     companyName: '',
     companyAddress: '',
@@ -88,135 +85,308 @@ export default function SettingsPage() {
     gstRate: '',
     sacCode: '',
     termsAndConditions: '',
-  });
+  },
+};
 
-  const [showPassword, setShowPassword] = useState(false);
+const GROUPS = [
+  {
+    label: 'General',
+    items: [
+      {
+        id: 'contact',
+        label: 'Website contact',
+        icon: IconAddressBook,
+        desc: 'Phone numbers, emails and addresses shown in the website footer.',
+      },
+      {
+        id: 'whatsapp',
+        label: 'WhatsApp button',
+        icon: IconBrandWhatsapp,
+        desc: 'The chat button visitors use to message you from the website.',
+      },
+    ],
+  },
+  {
+    label: 'Email',
+    items: [
+      {
+        id: 'smtp',
+        label: 'Mail server',
+        icon: IconServer,
+        desc: 'The SMTP account used to send every email from the website.',
+      },
+      {
+        id: 'templates',
+        label: 'Email templates',
+        icon: IconTemplate,
+        desc: 'Subject and text of the login code and coupon emails.',
+      },
+    ],
+  },
+  {
+    label: 'Payments',
+    items: [
+      {
+        id: 'razorpay',
+        label: 'Razorpay',
+        icon: IconCreditCard,
+        desc: 'API keys used to take online payments.',
+      },
+      {
+        id: 'invoice',
+        label: 'Invoice & GST',
+        icon: IconFileInvoice,
+        desc: 'Seller details printed on GST invoices.',
+      },
+    ],
+  },
+  {
+    label: 'Marketing',
+    items: [
+      {
+        id: 'tracking',
+        label: 'Tracking',
+        icon: IconChartBar,
+        desc: 'Analytics and ad pixels for the website.',
+      },
+    ],
+  },
+];
+const ALL = GROUPS.flatMap((g) => g.items);
+
+const SUCCESS = {
+  tracking: 'Tracking settings updated!',
+  whatsapp: 'WhatsApp settings updated!',
+  smtp: 'SMTP settings updated!',
+  contact: 'Footer contact settings updated!',
+  templates: 'Email messages updated!',
+  razorpay: 'Razorpay settings updated!',
+  invoice: 'Invoice settings updated!',
+};
+
+const INVOICE_REQUIRED = [
+  { key: 'companyName', label: 'Company name' },
+  { key: 'companyGST', label: 'GSTIN' },
+  { key: 'companyState', label: 'State' },
+  { key: 'companyStateCode', label: 'State code' },
+  { key: 'gstRate', label: 'GST %' },
+];
+
+// Supports both { key, data: {...} } and { success, data: { key, data: {...} } }
+const extractSettingsData = (payload) => {
+  const root = payload?.data;
+  if (!root || typeof root !== 'object') return {};
+  if (root.data && typeof root.data === 'object' && root.data.data && typeof root.data.data === 'object') {
+    return root.data.data;
+  }
+  if (root.data && typeof root.data === 'object') return root.data;
+  return root;
+};
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/* ---------------------------------------------------------------- */
+/* Small building blocks                                             */
+/* ---------------------------------------------------------------- */
+
+function Field({ label, hint, className = '', children }) {
+  return (
+    <label className={`grid content-start gap-1.5 ${className}`}>
+      <span className='text-[13px] font-medium text-foreground'>{label}</span>
+      {children}
+      {hint && <span className='text-xs text-muted-foreground'>{hint}</span>}
+    </label>
+  );
+}
+
+function SecretInput({ value, onChange, placeholder, autoComplete = 'new-password' }) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className='relative'>
+      <Input
+        type={show ? 'text' : 'password'}
+        autoComplete={autoComplete}
+        placeholder={placeholder}
+        value={value}
+        onChange={onChange}
+        className='pr-10'
+      />
+      <button
+        type='button'
+        onClick={() => setShow((s) => !s)}
+        aria-label={show ? 'Hide' : 'Show'}
+        className='absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground'>
+        {show ? <IconEyeClosed size={18} /> : <IconEye size={18} />}
+      </button>
+    </div>
+  );
+}
+
+function SubHeading({ children }) {
+  return (
+    <p className='col-span-full pt-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground'>
+      {children}
+    </p>
+  );
+}
+
+function Placeholders({ items }) {
+  return (
+    <span className='flex flex-wrap items-center gap-1 text-xs text-muted-foreground'>
+      Placeholders:
+      {items.map((p) => (
+        <code key={p} className='rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-foreground'>
+          {p}
+        </code>
+      ))}
+    </span>
+  );
+}
+
+function Panel({ section, dirty, saving, loading, onSave, extra, children }) {
+  const Icon = section.icon;
+  return (
+    <section className='overflow-hidden rounded-xl border border-border bg-card shadow-xs'>
+      <header className='flex items-start gap-3 border-b border-border px-5 py-4'>
+        <span className='grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary'>
+          <Icon size={18} />
+        </span>
+        <div className='min-w-0'>
+          <h2 className='text-base font-semibold text-foreground'>{section.label}</h2>
+          <p className='text-sm text-muted-foreground'>{section.desc}</p>
+        </div>
+      </header>
+
+      <div className='grid gap-4 p-5 sm:grid-cols-2'>
+        {loading ? (
+          <p className='col-span-full flex items-center gap-2 text-sm text-muted-foreground'>
+            <Loader2 className='h-4 w-4 animate-spin' /> Loading settings…
+          </p>
+        ) : (
+          children
+        )}
+      </div>
+
+      <footer className='flex flex-wrap items-center justify-between gap-3 border-t border-border bg-muted/30 px-5 py-3'>
+        <span className='flex items-center gap-2 text-xs text-muted-foreground'>
+          <span className={`h-2 w-2 rounded-full ${dirty ? 'bg-amber-500' : 'bg-emerald-500'}`} />
+          {dirty ? 'Unsaved changes' : 'All changes saved'}
+        </span>
+        <div className='flex items-center gap-2'>
+          {extra}
+          <PermButton
+            model='settings'
+            action='update'
+            onClick={onSave}
+            disabled={saving || loading || !dirty}
+            className='min-w-28'>
+            {saving ? <Loader2 className='h-4 w-4 animate-spin' /> : null}
+            {saving ? 'Saving…' : 'Save changes'}
+          </PermButton>
+        </div>
+      </footer>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------- */
+/* Page                                                              */
+/* ---------------------------------------------------------------- */
+
+export default function SettingsPage() {
+  const [params, setParams] = useSearchParams();
+  const activeId = ALL.some((s) => s.id === params.get('tab')) ? params.get('tab') : ALL[0].id;
+  const active = ALL.find((s) => s.id === activeId);
+
+  const [values, setValues] = useState(DEFAULTS);
+  const [saved, setSaved] = useState(DEFAULTS);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(null);
+
   const [testEmail, setTestEmail] = useState('');
   const [testModalOpen, setTestModalOpen] = useState(false);
   const [isSend, setIsSend] = useState(false);
-
   const [openExport, setOpenExport] = useState(false);
 
-  const extractSettingsData = (payload) => {
-    // Supports both:
-    // 1) { key: 'global', data: {...} }
-    // 2) { success: true, data: { key: 'global', data: {...} } }
-    const root = payload?.data;
-    if (!root || typeof root !== 'object') return {};
-    if (
-      root.data &&
-      typeof root.data === 'object' &&
-      root.data.data &&
-      typeof root.data.data === 'object'
-    ) {
-      return root.data.data;
-    }
-    if (root.data && typeof root.data === 'object') {
-      return root.data;
-    }
-    return root;
-  };
+  // set one field of one section
+  const set = (section, key) => (e) =>
+    setValues((v) => ({ ...v, [section]: { ...v[section], [key]: e?.target ? e.target.value : e } }));
+  const setTemplate = (tpl, key) => (e) =>
+    setValues((v) => ({
+      ...v,
+      templates: { ...v.templates, [tpl]: { ...(v.templates[tpl] || {}), [key]: e.target.value } },
+    }));
 
-  const invoiceRequired = [
-    { key: 'companyName', label: 'Company Name' },
-    { key: 'companyGST', label: 'Company GSTIN' },
-    { key: 'companyState', label: 'Company State' },
-    { key: 'companyStateCode', label: 'Company State Code' },
-    { key: 'gstRate', label: 'GST %' },
-  ];
-  const missingInvoiceRequired = invoiceRequired.filter(
-    (item) => !String(invoice[item.key] || '').trim(),
+  const { tracking, whatsapp, smtp, contact, templates, razorpay, invoice } = values;
+
+  const dirty = useMemo(
+    () => Object.fromEntries(ALL.map((s) => [s.id, !same(values[s.id], saved[s.id])])),
+    [values, saved],
   );
+  const missingInvoice = INVOICE_REQUIRED.filter((f) => !String(invoice[f.key] || '').trim());
 
-  const updateEmailMessages = async () => {
-    try {
-      await api().put('/api/emailMessages', emailMessages);
-      toast.success('Email messages updated!');
-    } catch (err) {
-      toast.error(err.message);
-    }
-  };
-
-  // Fetch initial data
   useEffect(() => {
     (async () => {
       try {
         const res1 = await api().get('/api/settings');
-        // console.log(res1.data);
-
-        let settingsData = extractSettingsData(res1);
-        if (Object.keys(settingsData).length === 0) {
+        let data = extractSettingsData(res1);
+        if (Object.keys(data).length === 0) {
           try {
-            const res1b = await api().get('/api/settings/global');
-            settingsData = extractSettingsData(res1b);
+            data = extractSettingsData(await api().get('/api/settings/global'));
           } catch {
             // ignore fallback miss
           }
         }
-        if (Object.keys(settingsData).length > 0) {
-          setTracking((prev) => ({ ...prev, ...(settingsData.tracking || {}) }));
-          setWhatsapp((prev) => ({ ...prev, ...(settingsData.whatsapp || {}) }));
-          setFooterContact((prev) => ({
-            ...prev,
-            ...(settingsData.footerContact || {}),
-            email1:
-              settingsData?.footerContact?.email1 ||
-              settingsData?.footerContact?.email ||
-              '',
-            location1:
-              settingsData?.footerContact?.location1 ||
-              settingsData?.footerContact?.location ||
-              '',
-          }));
-          setRazorpay((prev) => ({ ...prev, ...(settingsData.razorpay || {}) }));
-          setInvoice((prev) => ({
-            ...prev,
-            ...(settingsData.invoice || {}),
-          }));
+        const loaded = { ...DEFAULTS };
+        if (Object.keys(data).length > 0) {
+          loaded.tracking = { ...DEFAULTS.tracking, ...(data.tracking || {}) };
+          loaded.whatsapp = { ...DEFAULTS.whatsapp, ...(data.whatsapp || {}) };
+          loaded.contact = {
+            ...DEFAULTS.contact,
+            ...(data.footerContact || {}),
+            email1: data?.footerContact?.email1 || data?.footerContact?.email || '',
+            location1: data?.footerContact?.location1 || data?.footerContact?.location || '',
+          };
+          loaded.razorpay = { ...DEFAULTS.razorpay, ...(data.razorpay || {}) };
+          loaded.invoice = { ...DEFAULTS.invoice, ...(data.invoice || {}) };
         }
         const res2 = await api().get('/api/smtp-settings');
-        if (res2.data) setSmtp(res2.data);
-
+        if (res2.data) loaded.smtp = res2.data;
         const res4 = await api().get('/api/emailMessages');
+        if (res4.data) loaded.templates = { ...DEFAULTS.templates, ...res4.data };
 
-        console.log('emailMessages', res4.data);
-        if (res4.data) setEmailMessages((prev) => ({ ...prev, ...res4.data }));
+        setValues(loaded);
+        setSaved(loaded);
       } catch (e) {
         toast.error(`${e.message}`);
-
         console.error('Failed to load settings', e);
+      } finally {
+        setLoading(false);
       }
     })();
   }, []);
 
-  const updateTracking = async () => {
-    await api().put('/api/settings/global', { data: { tracking } });
-    toast.success('Tracking settings updated!');
+  const SAVE = {
+    tracking: () => api().put('/api/settings/global', { data: { tracking } }),
+    whatsapp: () => api().put('/api/settings/global', { data: { whatsapp } }),
+    smtp: () => api().put('/api/smtp-settings', smtp),
+    contact: () => api().put('/api/settings/global', { data: { footerContact: contact } }),
+    templates: () => api().put('/api/emailMessages', templates),
+    razorpay: () => api().put('/api/settings/global', { data: { razorpay } }),
+    invoice: () => api().put('/api/settings/global', { data: { invoice } }),
   };
 
-  const updateWhatsapp = async () => {
-    await api().put('/api/settings/global', { data: { whatsapp } });
-    toast.success('WhatsApp settings updated!');
-  };
-
-  const updateSmtp = async () => {
-    await api().put('/api/smtp-settings', smtp);
-    toast.success('SMTP settings updated!');
-  };
-
-  const updateFooterContact = async () => {
-    await api().put('/api/settings/global', { data: { footerContact } });
-    toast.success('Footer contact settings updated!');
-  };
-
-  const updateRazorpay = async () => {
-    await api().put('/api/settings/global', { data: { razorpay } });
-    toast.success('Razorpay settings updated!');
-  };
-
-  const updateInvoice = async () => {
-    await api().put('/api/settings/global', { data: { invoice } });
-    toast.success('Invoice settings updated!');
+  const save = async (id) => {
+    setSaving(id);
+    try {
+      await SAVE[id]();
+      toast.success(SUCCESS[id]);
+      setSaved((s) => ({ ...s, [id]: values[id] }));
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setSaving(null);
+    }
   };
 
   const sendTestEmail = async () => {
@@ -228,7 +398,7 @@ export default function SettingsPage() {
       });
       if (response.data.success) {
         toast.success('Test email sent successfully!');
-        setTestModalOpen(false); // Close modal on success
+        setTestModalOpen(false);
       }
     } catch (error) {
       console.error('Error sending test email:', error);
@@ -238,13 +408,22 @@ export default function SettingsPage() {
     }
   };
 
+  const panelProps = (id) => ({
+    section: ALL.find((s) => s.id === id),
+    dirty: dirty[id],
+    saving: saving === id,
+    loading,
+    onSave: () => save(id),
+  });
+
   return (
-    <div className='h-screen flex flex-col'>
+    <div className='flex h-screen flex-col'>
       <Header
         title='Settings'
         right={
           <PermButton
-            className='flex items-center gap-2 bg-gray-700 dark:bg-white dark:text-gray-900 hover:bg-gray-800 dark:hover:bg-gray-200'
+            variant='outline'
+            className='flex items-center gap-2'
             onClick={() => setOpenExport(true)}
             model='settings'
             action='update'>
@@ -253,539 +432,279 @@ export default function SettingsPage() {
           </PermButton>
         }
       />
-      <div className='flex-1 overflow-y-auto p-4'>
-        <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4'>
-          {/* Tracking Card */}
-          <Card className='border border-gray-200 dark:border-gray-900'>
-            <CardHeader>
-              <CardTitle>Tracking</CardTitle>
-            </CardHeader>
-            <CardContent className='flex flex-col gap-3'>
-              <Input
-                placeholder='Google Tag Manager ID'
-                value={tracking.gtmId || ''}
-                onChange={(e) =>
-                  setTracking({ ...tracking, gtmId: e.target.value })
-                }
-              />
-              <Input
-                placeholder='Facebook Pixel ID'
-                value={tracking.fbPixel || ''}
-                onChange={(e) =>
-                  setTracking({ ...tracking, fbPixel: e.target.value })
-                }
-              />
-              <Textarea
-                placeholder='Extra Scripts'
-                className='w-full'
-                value={tracking.extraScripts || ''}
-                onChange={(e) =>
-                  setTracking({ ...tracking, extraScripts: e.target.value })
-                }
-              />
-            </CardContent>
-            <CardFooter className={'w-full mt-auto'}>
-              <PermButton
-                model='settings'
-                action='update'
-                onClick={updateTracking}
-                className='w-full'>
-                Update
-              </PermButton>
-            </CardFooter>
-          </Card>
 
-          {/* WhatsApp Card */}
-          <Card className='border border-gray-200 dark:border-gray-900'>
-            <CardHeader>
-              <CardTitle>WhatsApp CTA</CardTitle>
-            </CardHeader>
-            <CardContent className='flex flex-col gap-3'>
-              <Input
-                placeholder='WhatsApp Number'
-                value={whatsapp.number || ''}
-                onChange={(e) =>
-                  setWhatsapp({ ...whatsapp, number: e.target.value })
-                }
-              />
-              <Input
-                placeholder='Message Text'
-                value={whatsapp.message || ''}
-                onChange={(e) =>
-                  setWhatsapp({ ...whatsapp, message: e.target.value })
-                }
-              />
-            </CardContent>
-            <CardFooter className={'w-full mt-auto'}>
-              <PermButton
-                model='settings'
-                action='update'
-                onClick={updateWhatsapp}
-                className='w-full'>
-                Update
-              </PermButton>
-            </CardFooter>
-          </Card>
-
-          {/* SMTP Card */}
-          <Card className='border border-gray-200 dark:border-gray-900'>
-            <CardHeader>
-              <CardTitle>SMTP Config</CardTitle>
-            </CardHeader>
-            <CardContent className='flex flex-col gap-3'>
-              <Input
-                placeholder='SMTP Host'
-                value={smtp.host || ''}
-                onChange={(e) => setSmtp({ ...smtp, host: e.target.value })}
-              />
-              <Input
-                placeholder='SMTP Port'
-                type='number'
-                value={smtp.port || ''}
-                onChange={(e) =>
-                  setSmtp({ ...smtp, port: parseInt(e.target.value) })
-                }
-              />
-              <Input
-                placeholder='SMTP Username (your email/from email)'
-                value={smtp.username || ''}
-                onChange={(e) => setSmtp({ ...smtp, username: e.target.value })}
-              />
-              <div className='relative'>
-                <Input
-                  placeholder='SMTP Password'
-                  type={showPassword ? 'text' : 'password'}
-                  value={smtp.password || ''}
-                  onChange={(e) =>
-                    setSmtp({ ...smtp, password: e.target.value })
-                  }
-                  className='pr-10'
-                />
-                <button
-                  type='button'
-                  onClick={() => setShowPassword(!showPassword)}
-                  className='absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-900'>
-                  {showPassword ? (
-                    <IconEyeClosed size={18} />
-                  ) : (
-                    <IconEye size={18} />
-                  )}
-                </button>
-              </div>
-              <Input
-                placeholder='From Name'
-                value={smtp.fromName || ''}
-                onChange={(e) => setSmtp({ ...smtp, fromName: e.target.value })}
-              />
-              <Input
-                placeholder='From Email'
-                value={smtp.fromEmail || ''}
-                onChange={(e) =>
-                  setSmtp({ ...smtp, fromEmail: e.target.value })
-                }
-              />
-              <Select
-                value={smtp.encryption}
-                onValueChange={(v) => setSmtp({ ...smtp, encryption: v })}>
-                <SelectTrigger>
-                  <SelectValue placeholder='Encryption' />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='none'>None</SelectItem>
-                  <SelectItem value='ssl'>SSL</SelectItem>
-                  <SelectItem value='tls'>TLS</SelectItem>
-                </SelectContent>
-              </Select>
-            </CardContent>
-
-            <CardFooter className={'w-full mt-auto px-8'}>
-              <div className='w-1/2 px-1.5'>
-                <PermButton
-                  model='settings'
-                  action='update'
-                  className={'w-full'}
-                  onClick={updateSmtp}>
-                  Update
-                </PermButton>
-              </div>
-              <div className='w-1/2 px-1.5'>
-                <Button
-                  onClick={() => setTestModalOpen(true)} // Open test email dialog
-                  className='w-full'>
-                  Test SMTP
-                </Button>
-              </div>
-            </CardFooter>
-          </Card>
-
-          <Card className='border border-gray-200  w-full dark:border-gray-900'>
-            <CardHeader>
-              <CardTitle>Email OTP Message</CardTitle>
-            </CardHeader>
-            <CardContent className='flex max-md:flex-col gap-6'>
-              {/* OTP Message */}
-              <div className='w-full'>
-                <Input
-                  placeholder='Subject'
-                  value={emailMessages.otp.subject}
-                  onChange={(e) =>
-                    setEmailMessages({
-                      ...emailMessages,
-                      otp: { ...emailMessages.otp, subject: e.target.value },
-                    })
-                  }
-                />
-                <Textarea
-                  placeholder='Body (use {{name}} and {{otp}})'
-                  className='mt-2  h-[12rem]'
-                  value={emailMessages.otp.body}
-                  onChange={(e) =>
-                    setEmailMessages({
-                      ...emailMessages,
-                      otp: { ...emailMessages.otp, body: e.target.value },
-                    })
-                  }
-                />
-              </div>
-            </CardContent>
-            <CardFooter>
-              <PermButton
-                model='settings'
-                action='update'
-                onClick={updateEmailMessages}
-                className='w-full text-white dark:text-black'>
-                Update Email Messages
-              </PermButton>
-            </CardFooter>
-          </Card>
-
-          <Card className='border border-gray-200 w-full dark:border-gray-900'>
-            <CardHeader>
-              <CardTitle>Coupon Email Template</CardTitle>
-            </CardHeader>
-            <CardContent className='flex max-md:flex-col gap-6'>
-              <div className='w-full'>
-                <Input
-                  placeholder='Subject'
-                  value={emailMessages.coupon_generic?.subject || ''}
-                  onChange={(e) =>
-                    setEmailMessages({
-                      ...emailMessages,
-                      coupon_generic: {
-                        ...(emailMessages.coupon_generic || {}),
-                        subject: e.target.value,
-                      },
-                    })
-                  }
-                />
-                <Textarea
-                  placeholder='Body (HTML or text). Placeholders: {{user.name}}, {{user.email}}, {{code}}, {{discount}}, {{expires}}'
-                  className='mt-2 h-[12rem]'
-                  value={emailMessages.coupon_generic?.body || ''}
-                  onChange={(e) =>
-                    setEmailMessages({
-                      ...emailMessages,
-                      coupon_generic: {
-                        ...(emailMessages.coupon_generic || {}),
-                        body: e.target.value,
-                      },
-                    })
-                  }
-                />
-              </div>
-            </CardContent>
-            <CardFooter>
-              <PermButton
-                model='settings'
-                action='update'
-                onClick={updateEmailMessages}
-                className='w-full text-white dark:text-black'>
-                Save Coupon Template
-              </PermButton>
-            </CardFooter>
-          </Card>
-
-          <Card className='border h-full border-gray-200  w-full dark:border-gray-900'>
-            <CardHeader>
-              <CardTitle>Razorpay</CardTitle>
-            </CardHeader>
-            <CardContent className='flex  max-md:flex-col gap-6'>
-              {/* OTP Message */}
-              <div className='w-full'>
-                <Input
-                  placeholder='Key ID'
-                  value={razorpay.keyId}
-                  className='mb-3'
-                  onChange={(e) =>
-                    setRazorpay({
-                      ...razorpay,
-                      keyId: e.target.value,
-                    })
-                  }
-                />
-                <Input
-                  placeholder='Key Secret'
-                  value={razorpay.keySecret}
-                  onChange={(e) =>
-                    setRazorpay({
-                      ...razorpay,
-                      keySecret: e.target.value,
-                    })
-                  }
-                />
-              </div>
-            </CardContent>
-            <CardFooter>
-              <PermButton
-                model='settings'
-                action='update'
-                onClick={updateRazorpay}
-                className='w-full text-white dark:text-black'>
-                Update Razorpay
-              </PermButton>
-            </CardFooter>
-          </Card>
-
-          {/* Footer Contact Card */}
-          <Card className='border border-gray-200 dark:border-gray-900'>
-            <CardHeader>
-              <CardTitle>Footer Contact</CardTitle>
-            </CardHeader>
-            <CardContent className='flex flex-col gap-3'>
-              <Input
-                placeholder='Contact 1'
-                value={footerContact.contact1 || ''}
-                onChange={(e) =>
-                  setFooterContact({
-                    ...footerContact,
-                    contact1: e.target.value,
-                  })
-                }
-              />
-              <Input
-                placeholder='Contact 2'
-                value={footerContact.contact2 || ''}
-                onChange={(e) =>
-                  setFooterContact({
-                    ...footerContact,
-                    contact2: e.target.value,
-                  })
-                }
-              />
-              <Input
-                placeholder='Email 1'
-                value={footerContact.email1 || ''}
-                onChange={(e) =>
-                  setFooterContact({ ...footerContact, email1: e.target.value })
-                }
-              />
-              <Input
-                placeholder='Email 2'
-                value={footerContact.email2 || ''}
-                onChange={(e) =>
-                  setFooterContact({
-                    ...footerContact,
-                    email2: e.target.value,
-                  })
-                }
-              />
-              <Input
-                placeholder='Location 1'
-                value={footerContact.location1 || ''}
-                onChange={(e) =>
-                  setFooterContact({
-                    ...footerContact,
-                    location1: e.target.value,
-                  })
-                }
-              />
-              <Input
-                placeholder='Location 2'
-                value={footerContact.location2 || ''}
-                onChange={(e) =>
-                  setFooterContact({
-                    ...footerContact,
-                    location2: e.target.value,
-                  })
-                }
-              />
-              <Input
-                placeholder='Location 3'
-                value={footerContact.location3 || ''}
-                onChange={(e) =>
-                  setFooterContact({
-                    ...footerContact,
-                    location3: e.target.value,
-                  })
-                }
-              />
-              <Textarea
-                placeholder='Brief about the Website'
-                value={footerContact.brief || ''}
-                onChange={(e) =>
-                  setFooterContact({ ...footerContact, brief: e.target.value })
-                }
-              />
-            </CardContent>
-            <CardFooter className={'w-full mt-auto'}>
-              <PermButton
-                model='settings'
-                action='update'
-                onClick={updateFooterContact}
-                className='w-full'>
-                Update Footer Contact
-              </PermButton>
-            </CardFooter>
-          </Card>
-
-          <Card className='border border-gray-200 dark:border-gray-900'>
-            <CardHeader>
-              <CardTitle>Invoice Settings</CardTitle>
-            </CardHeader>
-            <CardContent className='flex flex-col gap-3'>
-              {missingInvoiceRequired.length > 0 && (
-                <div className='rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900'>
-                  Missing required fields for proper GST invoice:{' '}
-                  {missingInvoiceRequired.map((item) => item.label).join(', ')}
+      <div className='flex-1 overflow-y-auto'>
+        <div className='mx-auto grid max-w-6xl grid-cols-1 gap-6 p-4 md:grid-cols-[220px_minmax(0,1fr)] md:p-6'>
+          {/* Section menu */}
+          <nav aria-label='Settings sections' className='min-w-0 md:sticky md:top-0 md:self-start'>
+            <div className='no-scrollbar -mx-4 flex gap-1 overflow-x-auto px-4 md:mx-0 md:flex-col md:gap-4 md:overflow-visible md:px-0'>
+              {GROUPS.map((group) => (
+                <div key={group.label} className='flex shrink-0 gap-1 md:flex-col'>
+                  <p className='hidden px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground md:block'>
+                    {group.label}
+                  </p>
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const on = item.id === activeId;
+                    const warn = item.id === 'invoice' && !loading && missingInvoice.length > 0;
+                    return (
+                      <button
+                        key={item.id}
+                        type='button'
+                        onClick={() => setParams({ tab: item.id }, { replace: true })}
+                        aria-current={on ? 'page' : undefined}
+                        className={`flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors ${
+                          on
+                            ? 'bg-primary/10 font-semibold text-primary'
+                            : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                        }`}>
+                        <Icon size={17} className='shrink-0' />
+                        <span className='flex-1 whitespace-nowrap'>{item.label}</span>
+                        {dirty[item.id] ? (
+                          <span className='h-2 w-2 rounded-full bg-amber-500' title='Unsaved changes' />
+                        ) : warn ? (
+                          <IconAlertTriangle size={15} className='text-amber-500' title='Missing details' />
+                        ) : null}
+                      </button>
+                    );
+                  })}
                 </div>
-              )}
+              ))}
+            </div>
+          </nav>
 
-              <Input
-                placeholder='Seller Company Name'
-                value={invoice.companyName || ''}
-                onChange={(e) =>
-                  setInvoice({ ...invoice, companyName: e.target.value })
-                }
-              />
-              <Textarea
-                placeholder='Seller Company Address'
-                value={invoice.companyAddress || ''}
-                onChange={(e) =>
-                  setInvoice({ ...invoice, companyAddress: e.target.value })
-                }
-              />
-              <div className='grid grid-cols-1 md:grid-cols-2 gap-3'>
-                <Input
-                  placeholder='Seller GSTIN'
-                  value={invoice.companyGST || ''}
-                  onChange={(e) =>
-                    setInvoice({ ...invoice, companyGST: e.target.value })
-                  }
-                />
-                <Input
-                  placeholder='Seller PAN'
-                  value={invoice.companyPAN || ''}
-                  onChange={(e) =>
-                    setInvoice({ ...invoice, companyPAN: e.target.value })
-                  }
-                />
-              </div>
-              <div className='grid grid-cols-1 md:grid-cols-2 gap-3'>
-                <Input
-                  placeholder='Seller State'
-                  value={invoice.companyState || ''}
-                  onChange={(e) =>
-                    setInvoice({ ...invoice, companyState: e.target.value })
-                  }
-                />
-                <Input
-                  placeholder='Seller State Code'
-                  value={invoice.companyStateCode || ''}
-                  onChange={(e) =>
-                    setInvoice({ ...invoice, companyStateCode: e.target.value })
-                  }
-                />
-              </div>
-              <div className='grid grid-cols-1 md:grid-cols-2 gap-3'>
-                <Input
-                  placeholder='Seller Email'
-                  value={invoice.companyEmail || ''}
-                  onChange={(e) =>
-                    setInvoice({ ...invoice, companyEmail: e.target.value })
-                  }
-                />
-                <Input
-                  placeholder='Seller Phone'
-                  value={invoice.companyPhone || ''}
-                  onChange={(e) =>
-                    setInvoice({ ...invoice, companyPhone: e.target.value })
-                  }
-                />
-              </div>
-              <div className='grid grid-cols-1 md:grid-cols-2 gap-3'>
-                <Input
-                  placeholder='Place Of Supply (optional default)'
-                  value={invoice.placeOfSupply || ''}
-                  onChange={(e) =>
-                    setInvoice({ ...invoice, placeOfSupply: e.target.value })
-                  }
-                />
-                <Input
-                  placeholder='GST % (e.g. 5 or 18)'
-                  type='number'
-                  min='0'
-                  max='100'
-                  value={invoice.gstRate || ''}
-                  onChange={(e) =>
-                    setInvoice({ ...invoice, gstRate: e.target.value })
-                  }
-                />
-              </div>
-              <div className='grid grid-cols-1 md:grid-cols-2 gap-3'>
-                <Input
-                  placeholder='SAC Code'
-                  value={invoice.sacCode || ''}
-                  onChange={(e) =>
-                    setInvoice({ ...invoice, sacCode: e.target.value })
-                  }
-                />
-              </div>
-              <Textarea
-                placeholder='Terms and Conditions'
-                value={invoice.termsAndConditions || ''}
-                onChange={(e) =>
-                  setInvoice({
-                    ...invoice,
-                    termsAndConditions: e.target.value,
-                  })
-                }
-              />
-            </CardContent>
-            <CardFooter className={'w-full mt-auto'}>
-              <PermButton
-                model='settings'
-                action='update'
-                onClick={updateInvoice}
-                className='w-full'>
-                Update Invoice Settings
-              </PermButton>
-            </CardFooter>
-          </Card>
+          {/* Active section */}
+          <div className='min-w-0'>
+            {activeId === 'contact' && (
+              <Panel {...panelProps('contact')}>
+                <SubHeading>Phone & email</SubHeading>
+                <Field label='Phone 1'>
+                  <Input placeholder='e.g. 98765 43210' value={contact.contact1 || ''} onChange={set('contact', 'contact1')} />
+                </Field>
+                <Field label='Phone 2'>
+                  <Input placeholder='Optional' value={contact.contact2 || ''} onChange={set('contact', 'contact2')} />
+                </Field>
+                <Field label='Email 1'>
+                  <Input type='email' placeholder='e.g. hello@yourdomain.com' value={contact.email1 || ''} onChange={set('contact', 'email1')} />
+                </Field>
+                <Field label='Email 2'>
+                  <Input type='email' placeholder='Optional' value={contact.email2 || ''} onChange={set('contact', 'email2')} />
+                </Field>
+                <SubHeading>Addresses</SubHeading>
+                <Field label='Address 1' className='sm:col-span-2'>
+                  <Input value={contact.location1 || ''} onChange={set('contact', 'location1')} />
+                </Field>
+                <Field label='Address 2'>
+                  <Input placeholder='Optional' value={contact.location2 || ''} onChange={set('contact', 'location2')} />
+                </Field>
+                <Field label='Address 3'>
+                  <Input placeholder='Optional' value={contact.location3 || ''} onChange={set('contact', 'location3')} />
+                </Field>
+                <Field label='About text' hint='Short line about the company shown in the footer.' className='sm:col-span-2'>
+                  <Textarea rows={3} value={contact.brief || ''} onChange={set('contact', 'brief')} />
+                </Field>
+              </Panel>
+            )}
+
+            {activeId === 'whatsapp' && (
+              <Panel {...panelProps('whatsapp')}>
+                <Field label='WhatsApp number' hint='With country code, e.g. 919876543210.'>
+                  <Input value={whatsapp.number || ''} onChange={set('whatsapp', 'number')} />
+                </Field>
+                <Field label='Pre-filled message' hint='Text that appears when a visitor opens the chat.'>
+                  <Input value={whatsapp.message || ''} onChange={set('whatsapp', 'message')} />
+                </Field>
+              </Panel>
+            )}
+
+            {activeId === 'smtp' && (
+              <Panel
+                {...panelProps('smtp')}
+                extra={
+                  <Button
+                    variant='outline'
+                    onClick={() => setTestModalOpen(true)}
+                    disabled={loading}
+                    title={dirty.smtp ? 'Uses the values on screen, even unsaved ones' : undefined}>
+                    <IconSend size={16} /> Send test email
+                  </Button>
+                }>
+                <SubHeading>Server</SubHeading>
+                <Field label='SMTP host'>
+                  <Input placeholder='e.g. smtp.gmail.com' value={smtp.host || ''} onChange={set('smtp', 'host')} />
+                </Field>
+                <div className='grid grid-cols-2 gap-4'>
+                  <Field label='Port'>
+                    <Input
+                      type='number'
+                      placeholder='587'
+                      value={smtp.port || ''}
+                      onChange={(e) => setValues((v) => ({ ...v, smtp: { ...v.smtp, port: parseInt(e.target.value) } }))}
+                    />
+                  </Field>
+                  <Field label='Encryption'>
+                    <Select value={smtp.encryption} onValueChange={set('smtp', 'encryption')}>
+                      <SelectTrigger className='w-full'>
+                        <SelectValue placeholder='Encryption' />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value='none'>None</SelectItem>
+                        <SelectItem value='ssl'>SSL</SelectItem>
+                        <SelectItem value='tls'>TLS</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                </div>
+                <Field label='Username' hint='Usually your full email address.'>
+                  <Input autoComplete='off' value={smtp.username || ''} onChange={set('smtp', 'username')} />
+                </Field>
+                <Field label='Password'>
+                  <SecretInput value={smtp.password || ''} onChange={set('smtp', 'password')} />
+                </Field>
+                <SubHeading>Sender</SubHeading>
+                <Field label='From name' hint='Shown as the sender in the inbox.'>
+                  <Input value={smtp.fromName || ''} onChange={set('smtp', 'fromName')} />
+                </Field>
+                <Field label='From email'>
+                  <Input type='email' value={smtp.fromEmail || ''} onChange={set('smtp', 'fromEmail')} />
+                </Field>
+              </Panel>
+            )}
+
+            {activeId === 'templates' && (
+              <Panel {...panelProps('templates')}>
+                <SubHeading>Login code (OTP) email</SubHeading>
+                <Field label='Subject' className='sm:col-span-2'>
+                  <Input value={templates.otp?.subject || ''} onChange={setTemplate('otp', 'subject')} />
+                </Field>
+                <Field label='Body' hint={<Placeholders items={['{{name}}', '{{otp}}']} />} className='sm:col-span-2'>
+                  <Textarea rows={6} className='font-mono text-[13px]' value={templates.otp?.body || ''} onChange={setTemplate('otp', 'body')} />
+                </Field>
+                <SubHeading>Coupon email</SubHeading>
+                <Field label='Subject' className='sm:col-span-2'>
+                  <Input value={templates.coupon_generic?.subject || ''} onChange={setTemplate('coupon_generic', 'subject')} />
+                </Field>
+                <Field
+                  label='Body'
+                  hint={<Placeholders items={['{{user.name}}', '{{user.email}}', '{{code}}', '{{discount}}', '{{expires}}']} />}
+                  className='sm:col-span-2'>
+                  <Textarea
+                    rows={6}
+                    className='font-mono text-[13px]'
+                    placeholder='HTML or plain text'
+                    value={templates.coupon_generic?.body || ''}
+                    onChange={setTemplate('coupon_generic', 'body')}
+                  />
+                </Field>
+              </Panel>
+            )}
+
+            {activeId === 'razorpay' && (
+              <Panel {...panelProps('razorpay')}>
+                <Field label='Key ID' hint='Starts with rzp_live_ or rzp_test_.'>
+                  <Input autoComplete='off' value={razorpay.keyId || ''} onChange={set('razorpay', 'keyId')} />
+                </Field>
+                <Field label='Key secret'>
+                  <SecretInput value={razorpay.keySecret || ''} onChange={set('razorpay', 'keySecret')} />
+                </Field>
+              </Panel>
+            )}
+
+            {activeId === 'invoice' && (
+              <Panel {...panelProps('invoice')}>
+                {!loading && missingInvoice.length > 0 && (
+                  <div className='col-span-full flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2.5 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200'>
+                    <IconAlertTriangle size={18} className='mt-0.5 shrink-0' />
+                    <span>
+                      Needed for a proper GST invoice:{' '}
+                      <b className='font-semibold'>{missingInvoice.map((f) => f.label).join(', ')}</b>
+                    </span>
+                  </div>
+                )}
+                <SubHeading>Business</SubHeading>
+                <Field label='Company name *' className='sm:col-span-2'>
+                  <Input value={invoice.companyName || ''} onChange={set('invoice', 'companyName')} />
+                </Field>
+                <Field label='Address' className='sm:col-span-2'>
+                  <Textarea rows={2} value={invoice.companyAddress || ''} onChange={set('invoice', 'companyAddress')} />
+                </Field>
+                <Field label='Email'>
+                  <Input type='email' value={invoice.companyEmail || ''} onChange={set('invoice', 'companyEmail')} />
+                </Field>
+                <Field label='Phone'>
+                  <Input value={invoice.companyPhone || ''} onChange={set('invoice', 'companyPhone')} />
+                </Field>
+                <SubHeading>Tax</SubHeading>
+                <Field label='GSTIN *'>
+                  <Input className='uppercase' value={invoice.companyGST || ''} onChange={set('invoice', 'companyGST')} />
+                </Field>
+                <Field label='PAN'>
+                  <Input className='uppercase' value={invoice.companyPAN || ''} onChange={set('invoice', 'companyPAN')} />
+                </Field>
+                <Field label='State *'>
+                  <Input value={invoice.companyState || ''} onChange={set('invoice', 'companyState')} />
+                </Field>
+                <Field label='State code *' hint='e.g. 19 for West Bengal.'>
+                  <Input value={invoice.companyStateCode || ''} onChange={set('invoice', 'companyStateCode')} />
+                </Field>
+                <Field label='GST % *' hint='e.g. 5 or 18.'>
+                  <Input type='number' min='0' max='100' value={invoice.gstRate || ''} onChange={set('invoice', 'gstRate')} />
+                </Field>
+                <Field label='SAC code'>
+                  <Input value={invoice.sacCode || ''} onChange={set('invoice', 'sacCode')} />
+                </Field>
+                <Field label='Default place of supply' hint='Optional.' className='sm:col-span-2'>
+                  <Input value={invoice.placeOfSupply || ''} onChange={set('invoice', 'placeOfSupply')} />
+                </Field>
+                <SubHeading>Invoice text</SubHeading>
+                <Field label='Terms and conditions' className='sm:col-span-2'>
+                  <Textarea rows={4} value={invoice.termsAndConditions || ''} onChange={set('invoice', 'termsAndConditions')} />
+                </Field>
+              </Panel>
+            )}
+
+            {activeId === 'tracking' && (
+              <Panel {...panelProps('tracking')}>
+                <Field label='Google Tag Manager ID' hint='Looks like GTM-XXXXXXX.'>
+                  <Input value={tracking.gtmId || ''} onChange={set('tracking', 'gtmId')} />
+                </Field>
+                <Field label='Facebook Pixel ID'>
+                  <Input value={tracking.fbPixel || ''} onChange={set('tracking', 'fbPixel')} />
+                </Field>
+                <Field label='Extra scripts' className='sm:col-span-2'>
+                  <Textarea rows={5} className='font-mono text-[13px]' value={tracking.extraScripts || ''} onChange={set('tracking', 'extraScripts')} />
+                </Field>
+              </Panel>
+            )}
+
+            {active && (
+              <p className='mt-3 px-1 text-xs text-muted-foreground'>
+                Changes apply to the live website once saved.
+              </p>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Test Email Modal */}
       <Dialog open={testModalOpen} onOpenChange={setTestModalOpen}>
-        <DialogContent className='border-gray-300 dark:border-gray-700'>
+        <DialogContent className='border-border'>
           <DialogHeader>
-            <DialogTitle>Test SMTP Settings</DialogTitle>
+            <DialogTitle>Send a test email</DialogTitle>
           </DialogHeader>
-          <Input
-            placeholder='Receiver Email'
-            value={testEmail}
-            onChange={(e) => setTestEmail(e.target.value)}
-            className='w-full mt-4'
-          />
+          <Field label='Send to' hint='Uses the mail server values on screen.'>
+            <Input
+              type='email'
+              placeholder='you@example.com'
+              value={testEmail}
+              onChange={(e) => setTestEmail(e.target.value)}
+            />
+          </Field>
           <DialogFooter>
-            {!isSend ? (
-              <Button onClick={sendTestEmail} className='w-full mt-4'>
-                Send Test Email
-              </Button>
-            ) : (
-              <Button onClick={sendTestEmail} className='w-full mt-4'>
-                <Loader2 className='mr-2 h-4 w-4 animate-spin' /> Sending...
-              </Button>
-            )}
+            <Button onClick={sendTestEmail} disabled={isSend || !testEmail} className='w-full'>
+              {isSend ? <Loader2 className='mr-2 h-4 w-4 animate-spin' /> : <IconSend size={16} />}
+              {isSend ? 'Sending…' : 'Send test email'}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

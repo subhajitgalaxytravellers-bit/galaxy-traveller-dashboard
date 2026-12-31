@@ -100,9 +100,9 @@ export default function RolePanel() {
 
   return (
     <div className="p-4 md:p-6">
-      <div className="rounded-2xl border border-transparent ring-1 ring-black/5 dark:ring-white/10 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
+      <div className="rounded-2xl border border-transparent ring-1 ring-black/5 dark:ring-white/10 bg-white/70 backdrop-blur-sm">
         {/* Top bar */}
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-black/5 dark:border-white/10">
+        <div className="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-black/5">
           <div className="text-base font-semibold">Roles</div>
           <div className="ml-auto flex items-center gap-2">
             <div className="relative">
@@ -152,17 +152,17 @@ export default function RolePanel() {
 
 function RoleCardSkeleton() {
   return (
-    <div className="rounded-xl border border-transparent ring-1 ring-black/5 dark:ring-white/10 bg-white/70 dark:bg-gray-900/60 animate-pulse">
+    <div className="rounded-xl border border-transparent ring-1 ring-black/5 dark:ring-white/10 bg-white/70 animate-pulse">
       <div className="p-3 flex flex-col gap-2">
         {/* Name */}
 
-        <div className="h-4 w-3/4 bg-gray-300 dark:bg-gray-700 rounded"></div>
+        <div className="h-4 w-3/4 bg-gray-300 rounded"></div>
 
         {/* Description */}
-        <div className="h-3 w-full bg-gray-200 dark:bg-gray-600 rounded mt-1"></div>
+        <div className="h-3 w-full bg-muted rounded mt-1"></div>
 
         {/* User count */}
-        <div className="mt-2 h-3 w-1/4 bg-gray-300 dark:bg-gray-700 rounded"></div>
+        <div className="mt-2 h-3 w-1/4 bg-gray-300 rounded"></div>
       </div>
     </div>
   );

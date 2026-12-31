@@ -151,7 +151,7 @@ export default function VideoField({
   );
 
   return (
-    <div className="my-3 p-3 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 transition-colors duration-200">
+    <div className="my-3 p-3 rounded-lg border border-border bg-muted transition-colors duration-200">
       {/* Single video mode */}
       {!multiple && (
         <div className="flex gap-2 items-center">
@@ -159,7 +159,7 @@ export default function VideoField({
             value={value || ""}
             onChange={handleSingleChange}
             placeholder="Paste YouTube, Vimeo, or Instagram URL / iframe"
-            className="flex-1 bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-100 border-gray-300 dark:border-gray-700"
+            className="flex-1 bg-card text-foreground border-border"
           />
           {value && (
             <Button
@@ -186,7 +186,7 @@ export default function VideoField({
                 placeholder={`Video ${
                   index + 1
                 } (YouTube, Vimeo, or Instagram)`}
-                className="flex-1 bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-100 border-gray-300 dark:border-gray-700"
+                className="flex-1 bg-card text-foreground border-border"
               />
               {url && (
                 <Button
@@ -205,7 +205,7 @@ export default function VideoField({
                 size="icon"
                 onClick={() => handleRemove(index)}
                 title="Remove"
-                className="text-gray-100 bg-red-500"
+                className="text-gray-100 bg-destructive"
               >
                 <X className="w-4 h-4" />
               </Button>
@@ -216,7 +216,7 @@ export default function VideoField({
             variant="secondary"
             size="sm"
             onClick={handleAdd}
-            className="flex items-center gap-2 mt-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-600"
+            className="flex items-center gap-2 mt-2 bg-muted text-foreground hover:bg-gray-300"
           >
             <Plus className="w-4 h-4" /> Add Video
           </Button>

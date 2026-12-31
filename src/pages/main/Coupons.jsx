@@ -40,7 +40,6 @@ export default function CouponsPage() {
   const canCreate = can("coupon", "create");
   const canUpdate = can("coupon", "update");
   const canDelete = can("coupon", "delete");
-  const canRead = can("coupon", "read");
 
   const loadCoupons = async () => {
     setLoading(true);
@@ -98,8 +97,8 @@ export default function CouponsPage() {
       />
 
       <div className="p-4 md:p-6">
-        <div className="rounded-2xl border border-black/5 dark:border-white/10 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm shadow-sm">
-          <div className="flex items-center gap-3 px-4 py-3 border-b border-black/5 dark:border-white/10">
+        <div className="rounded-2xl border border-black/5 bg-white/70 backdrop-blur-sm shadow-sm">
+          <div className="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-black/5">
             <IconTicket size={18} className="text-primary" />
             <div className="text-base font-semibold">Coupons</div>
             <div className="ml-auto flex items-center gap-2">
@@ -120,7 +119,7 @@ export default function CouponsPage() {
 
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="text-left text-xs uppercase tracking-wide text-muted-foreground border-b border-black/5 dark:border-white/10">
+              <thead className="text-left text-xs uppercase tracking-wide text-muted-foreground border-b border-black/5">
                 <tr>
                   <th className="px-4 py-3">Code</th>
                   <th className="px-4 py-3">Type</th>
@@ -149,7 +148,7 @@ export default function CouponsPage() {
                   filtered.map((c) => (
                     <tr
                       key={c._id}
-                      className="border-b border-black/5 dark:border-white/5 last:border-0"
+                      className="border-b border-black/5 last:border-0"
                     >
                       <td className="px-4 py-3 font-semibold">{c.code}</td>
                       <td className="px-4 py-3 capitalize">{c.type}</td>
@@ -200,7 +199,7 @@ export default function CouponsPage() {
                               onClick={() => onDelete(c._id)}
                               title="Delete"
                             >
-                              <IconTrash size={16} className="text-red-500" />
+                              <IconTrash size={16} className="text-destructive" />
                             </Button>
                           )}
                         </div>

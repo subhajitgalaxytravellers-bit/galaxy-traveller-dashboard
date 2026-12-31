@@ -19,11 +19,11 @@ const FIELD_TYPES = [
 
 const cx = (...c) => c.filter(Boolean).join(" ");
 const inputBase =
-  "block w-full rounded-lg border bg-white dark:bg-zinc-900/60 " +
-  "border-zinc-300 dark:border-zinc-700 px-3 py-2 text-sm " +
-  "placeholder-zinc-400 dark:placeholder-zinc-500 " +
-  "focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-zinc-100/10 " +
-  "focus:border-zinc-400 dark:focus:border-zinc-600 " +
+  "block w-full rounded-lg border bg-card " +
+  "border-border px-3 py-2 text-sm " +
+  "placeholder-zinc-400 " +
+  "focus:outline-none focus:ring-2 focus:ring-zinc-900/10 " +
+  "focus:border-border " +
   "transition";
 
 export default function FieldRowEditor({
@@ -55,7 +55,7 @@ export default function FieldRowEditor({
 
   useEffect(() => {
     const incoming = value || {};
-    setLocal((prev) => ({
+    setLocal(() => ({
       key: "",
       label: "",
       type: "text",
@@ -75,6 +75,7 @@ export default function FieldRowEditor({
   }, [value?._uid]); // ✅ only when a different row lands here
 
   // Derived options array from CSV when type=select
+  // eslint-disable-next-line no-unused-vars
   const options = useMemo(() => {
     if (local.type !== "select") return undefined;
     return (local.optionsCsv || local.options || "")
@@ -122,23 +123,23 @@ export default function FieldRowEditor({
     <div
       className={cx(
         "group rounded-xl border shadow-sm",
-        "bg-white/70 dark:bg-zinc-900/50",
-        "border-zinc-200 dark:border-zinc-800",
-        "hover:border-zinc-300 dark:hover:border-zinc-700",
+        "bg-white/70",
+        "border-border",
+        "hover:border-border",
         "focus-within:ring-1 focus-within:ring-zinc-900/10 dark:focus-within:ring-zinc-100/10",
         "transition"
       )}
     >
       {/* Row head: type badge + move/remove */}
-      <div className="flex items-center justify-between px-3 py-2 border-b border-zinc-100 dark:border-zinc-800/60">
+      <div className="flex items-center justify-between px-3 py-2 border-b border-border">
         <div className="flex items-center gap-2">
           <div className="text-sm font-medium">Field</div>
           <span
             className={cx(
               "text-[11px] uppercase tracking-wide",
               "px-2 py-0.5 rounded-full border",
-              "border-zinc-300 dark:border-zinc-700",
-              "bg-zinc-50 dark:bg-zinc-900/60"
+              "border-border",
+              "bg-muted"
             )}
             title="Field type"
           >
@@ -218,18 +219,18 @@ export default function FieldRowEditor({
               <span
                 className={cx(
                   "relative inline-flex h-5 w-10 items-center rounded-full transition",
-                  "bg-zinc-300 dark:bg-zinc-700",
+                  "bg-zinc-300",
                   "peer-checked:bg-emerald-500"
                 )}
               >
                 <span
                   className={cx(
-                    "absolute h-4 w-4 rounded-full bg-white shadow transition",
+                    "absolute h-4 w-4 rounded-full bg-card shadow transition",
                     "left-0.5 peer-checked:translate-x-5"
                   )}
                 />
               </span>
-              <span className="text-sm text-zinc-700 dark:text-zinc-300">
+              <span className="text-sm text-foreground/80">
                 {local.required ? "Yes" : "No"}
               </span>
             </label>
@@ -351,12 +352,12 @@ export default function FieldRowEditor({
 function Field({ label, hint, children }) {
   return (
     <div>
-      <label className="block text-[11px] font-medium uppercase tracking-wide text-zinc-600 dark:text-zinc-400 mb-1">
+      <label className="block text-[11px] font-medium uppercase tracking-wide text-foreground/80 mb-1">
         {label}
       </label>
       {children}
       {hint && (
-        <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+        <p className="mt-1 text-[11px] text-muted-foreground">
           {hint}
         </p>
       )}
@@ -369,8 +370,8 @@ function SectionCard({ title, children }) {
     <div
       className={cx(
         "rounded-lg border p-3",
-        "bg-zinc-50/70 dark:bg-zinc-900/40",
-        "border-zinc-200 dark:border-zinc-800"
+        "bg-muted/70",
+        "border-border"
       )}
     >
       <div className="text-sm font-medium mb-2">{title}</div>
@@ -389,12 +390,12 @@ function IconButton({ children, label, onClick, disabled, tone = "default" }) {
       disabled={disabled}
       className={cx(
         "p-1.5 rounded-md border transition",
-        "bg-white/70 dark:bg-zinc-900/50",
-        "border-zinc-200 dark:border-zinc-800",
-        "hover:bg-zinc-50 dark:hover:bg-zinc-800",
+        "bg-white/70",
+        "border-border",
+        "hover:bg-muted",
         "disabled:opacity-40 disabled:cursor-not-allowed",
         tone === "danger" &&
-          "hover:border-red-500 hover:text-red-600 dark:hover:border-red-500"
+          "hover:border-red-500 hover:text-destructive dark:hover:border-red-500"
       )}
     >
       {children}

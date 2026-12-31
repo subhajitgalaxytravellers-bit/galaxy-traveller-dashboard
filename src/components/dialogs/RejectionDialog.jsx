@@ -49,7 +49,7 @@ export function RejectConfirmationDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px] border border-gray-300 dark:border-gray-700">
+      <DialogContent className="sm:max-w-[425px] border border-border">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>

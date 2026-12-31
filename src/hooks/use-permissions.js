@@ -28,7 +28,7 @@ export function usePermissions() {
       if (!p) return false;
       return !!p[action]; // action in: "create" | "read" | "update" | "delete"
     };
-  }, [perms]);
+  }, [perms, roleName, role?.name]);
 
   return {
     me,

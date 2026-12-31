@@ -36,6 +36,11 @@ import { RejectConfirmationDialog } from '@/components/dialogs/RejectionDialog';
 import RequirePerm from '@/components/guard/RequirePerm';
 import { usePermissions } from '@/hooks/use-permissions';
 import { toast } from 'react-toastify';
+import BookingSummary from '@/components/bookings/BookingSummary';
+import AccessDenied from '@/components/AccessDenied';
+import { labelFor, humanize, pluralLabel } from '@/lib/naming';
+import ExportDialog from '@/components/dialogs/ExportDialog';
+import { IconDownload } from '@tabler/icons-react';
 import useContentListInfinite from '@/hooks/useContentListInfinite';
 import StatusPill from '@/components/StatusField';
 /* ----------------------------- small utils ----------------------------- */
@@ -96,7 +101,7 @@ const readOnlyField = (field, row) => {
             className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
               val
                 ? 'bg-green-50 text-green-700 dark:bg-green-500/10 dark:text-green-400'
-                : 'bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400'
+                : 'bg-red-50 text-destructive dark:bg-destructive/10 dark:text-red-400'
             }`}
           >
             {val ? 'Yes' : 'No'}
@@ -106,13 +111,13 @@ const readOnlyField = (field, row) => {
     case 'textarea':
     case 'richtext':
       return (
-        <div className='text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap leading-relaxed border-l-2 border-gray-200 dark:border-gray-700 pl-3 py-1'>
+        <div className='text-sm text-foreground/80 whitespace-pre-wrap leading-relaxed border-l-2 border-border pl-3 py-1'>
           {display}
         </div>
       );
     case 'date':
       return (
-        <div className='text-sm font-medium text-gray-900 dark:text-gray-100'>
+        <div className='text-sm font-medium text-foreground'>
           {val ? fmtDate(val) : '—'}
         </div>
       );
@@ -122,11 +127,11 @@ const readOnlyField = (field, row) => {
           <img
             src={val}
             alt={field.label || field.key}
-            className='h-32 w-full max-w-[200px] object-cover border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 transition-transform group-hover:scale-105'
+            className='h-32 w-full max-w-[200px] object-cover border border-border bg-muted transition-transform group-hover:scale-105'
           />
         </div>
       ) : (
-        <div className='text-sm text-gray-500 italic'>—</div>
+        <div className='text-sm text-muted-foreground italic'>—</div>
       );
     case 'image[]':
       return Array.isArray(val) && val.length > 0 ? (
@@ -136,17 +141,17 @@ const readOnlyField = (field, row) => {
               <img
                 src={src}
                 alt={`${field.label || field.key}-${i}`}
-                className='h-24 w-32 object-cover border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 transition-transform group-hover:scale-105'
+                className='h-24 w-32 object-cover border border-border bg-muted transition-transform group-hover:scale-105'
               />
             </div>
           ))}
         </div>
       ) : (
-        <div className='text-sm text-gray-500 italic'>—</div>
+        <div className='text-sm text-muted-foreground italic'>—</div>
       );
     case 'relation':
       return (
-        <div className='text-sm font-medium text-blue-600 dark:text-blue-400'>
+        <div className='text-sm font-medium text-primary dark:text-blue-400'>
           {display}
         </div>
       );
@@ -156,22 +161,22 @@ const readOnlyField = (field, row) => {
           {val.map((item, i) => (
             <span
               key={i}
-              className='inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10 dark:bg-blue-400/10 dark:text-blue-400 dark:ring-blue-400/30'
+              className='inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-primary ring-1 ring-inset ring-blue-700/10 dark:bg-blue-400/10 dark:text-blue-400 dark:ring-ring/30'
             >
               {displayLabel(item)}
             </span>
           ))}
         </div>
       ) : (
-        <div className='text-sm text-gray-500 italic'>—</div>
+        <div className='text-sm text-muted-foreground italic'>—</div>
       );
     case 'text[]':
     case 'string[]':
       return Array.isArray(val) && val.length > 0 ? (
         <ul className='space-y-1.5 list-none m-0 p-0'>
           {val.map((str, i) => (
-            <li key={i} className='text-sm text-gray-700 dark:text-gray-300 flex items-start gap-2'>
-              <span className='text-blue-500 mt-0.5'>
+            <li key={i} className='text-sm text-foreground/80 flex items-start gap-2'>
+              <span className='text-primary mt-0.5'>
                 <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
@@ -181,22 +186,22 @@ const readOnlyField = (field, row) => {
           ))}
         </ul>
       ) : (
-        <div className='text-sm text-gray-500 italic'>—</div>
+        <div className='text-sm text-muted-foreground italic'>—</div>
       );
     case 'object':
       return Array.isArray(field.fields) && field.fields.length ? (
         <div className='grid sm:grid-cols-2 gap-y-4 gap-x-6 mt-2'>
           {field.fields.map((child) => (
             <div key={child.key} className='flex flex-col gap-1.5'>
-              <span className='text-[10px] uppercase font-semibold tracking-wider text-gray-500 dark:text-gray-400'>
-                {child.label || titleize(child.key)}
+              <span className='text-[10px] uppercase font-semibold tracking-wider text-muted-foreground'>
+                {labelFor(child)}
               </span>
               {readOnlyField(child, row)}
             </div>
           ))}
         </div>
       ) : (
-        <div className='text-sm text-gray-900 dark:text-gray-100'>{display}</div>
+        <div className='text-sm text-foreground'>{display}</div>
       );
     case 'object[]':
       return Array.isArray(val) && val.length ? (
@@ -204,7 +209,7 @@ const readOnlyField = (field, row) => {
           {val.map((item, idx) => (
             <div
               key={idx}
-              className='flex flex-col gap-3 rounded-lg border border-gray-100 bg-gray-50/50 p-4 dark:border-gray-800 dark:bg-gray-800/50'
+              className='flex flex-col gap-3 rounded-lg border border-border bg-muted/50 p-4'
             >
               {(field.fields || []).map((child) => {
                 const parts = String(child.key || '').split('.');
@@ -216,8 +221,8 @@ const readOnlyField = (field, row) => {
                 };
                 return (
                   <div key={child.key} className='flex flex-col gap-1.5'>
-                    <span className='text-[10px] uppercase font-semibold tracking-wider text-gray-500 dark:text-gray-400'>
-                      {child.label || titleize(child.key)}
+                    <span className='text-[10px] uppercase font-semibold tracking-wider text-muted-foreground'>
+                      {labelFor(child)}
                     </span>
                     {readOnlyField(child, childRow)}
                   </div>
@@ -227,15 +232,15 @@ const readOnlyField = (field, row) => {
           ))}
         </div>
       ) : (
-        <div className='text-sm text-gray-500 italic'>—</div>
+        <div className='text-sm text-muted-foreground italic'>—</div>
       );
     default:
       if (Array.isArray(val) && val.length > 0) {
         return (
           <ul className='space-y-1.5 list-none m-0 p-0'>
             {val.map((item, i) => (
-              <li key={i} className='text-sm text-gray-700 dark:text-gray-300 flex items-start gap-2'>
-                <div className='mt-2 w-1.5 h-1.5 rounded-full bg-gray-400 dark:bg-gray-500 flex-shrink-0' />
+              <li key={i} className='text-sm text-foreground/80 flex items-start gap-2'>
+                <div className='mt-2 w-1.5 h-1.5 rounded-full bg-gray-400 flex-shrink-0' />
                 <span className="leading-relaxed break-words">{displayLabel(item)}</span>
               </li>
             ))}
@@ -243,7 +248,7 @@ const readOnlyField = (field, row) => {
         );
       }
       return (
-        <div className='text-sm font-medium text-gray-900 dark:text-gray-100 break-words'>
+        <div className='text-sm font-medium text-foreground break-words'>
           {display}
         </div>
       );
@@ -305,7 +310,7 @@ const PathImgPile = ({
 
         {needsMore && (
           <div
-            className='absolute flex items-center justify-center rounded-md ring-1 ring-gray-200 dark:ring-gray-700 bg-white dark:bg-gray-900 text-[11px] font-medium text-gray-700 dark:text-gray-200'
+            className='absolute flex items-center justify-center rounded-md ring-1 ring-gray-200 bg-card text-[11px] font-medium text-foreground/80'
             style={{
               left: visible.length * offsetPx,
               zIndex: visible.length + 1,
@@ -328,7 +333,7 @@ const BoolPill = ({ value }) => (
       'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium',
       value
         ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300'
-        : 'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300',
+        : 'bg-rose-100 text-destructive dark:bg-rose-900/30 dark:text-rose-300',
     ].join(' ')}>
     {value ? (
       <IconCheck className='h-3.5 w-3.5' />
@@ -347,10 +352,10 @@ const BoolPill = ({ value }) => (
 //       'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
 //     rejected: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
 //     cancelled:
-//       'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300',
+//       'bg-muted text-foreground',
 //     confirmed:
 //       'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
-//     pending: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300',
+//     pending: 'bg-muted text-foreground',
 //   };
 
 //   const iconClasses = {
@@ -369,32 +374,9 @@ const BoolPill = ({ value }) => (
 //     </span>
 //   );
 // };
-const PaymentStatusPill = ({ status }) => {
-  const palette = {
-    pending:
-      'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200',
-    partial:
-      'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-200',
-    paid: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-200',
-    failed: 'bg-rose-100 text-rose-800 dark:bg-rose-900/30 dark:text-rose-200',
-    refund_pending:
-      'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-200',
-    refunded:
-      'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-200',
-    cancelled:
-      'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300',
-  };
-  const cls =
-    palette[status] ||
-    'bg-slate-100 text-slate-800 dark:bg-slate-900/30 dark:text-slate-200';
-  const label = status ? titleize(String(status)) : '—';
-  return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${cls}`}>
-      {label}
-    </span>
-  );
-};
+const PaymentStatusPill = ({ status }) => (
+  <StatusPill status={status} showIcon={false} />
+);
 
 const ImgThumb = ({ src, alt }) =>
   src ? (
@@ -405,10 +387,10 @@ const ImgThumb = ({ src, alt }) =>
       decoding='async' // ✅ speeds up rendering
       width={40} // ✅ avoids reflow (matches h-10)
       height={40}
-      className='h-10 w-10 rounded-md object-cover ring-1 ring-gray-200 dark:ring-gray-700'
+      className='h-10 w-10 rounded-md object-cover ring-1 ring-gray-200'
     />
   ) : (
-    <span className='inline-flex h-10 w-10 items-center justify-center rounded-md ring-1 ring-gray-200 dark:ring-gray-700'>
+    <span className='inline-flex h-10 w-10 items-center justify-center rounded-md ring-1 ring-gray-200'>
       <IconPhoto className='h-5 w-5 opacity-60' />
     </span>
   );
@@ -425,13 +407,36 @@ function buildColumns(modelDef, can) {
 
   const cols = [];
 
-  // ID first
-  cols.push({
-    key: '_id',
-    label: 'ID',
-    thClass: 'w-40',
-    accessor: (r) => r.customId || r._id || r.id || '—',
-  });
+  // Bookings lead with their booking ID; everything else with its name
+  const nameKey = isBooking
+    ? null
+    : ['title', 'name', 'heading', 'label', 'code'].find((k) =>
+        schema.some((f) => f?.key === k),
+      );
+  if (nameKey) {
+    cols.push({
+      key: nameKey,
+      label: labelFor({ key: nameKey }),
+      thClass: 'min-w-[220px]',
+      hideable: false,
+      cell: (r) => (
+        <span className='font-medium text-foreground'>
+          {getNestedValue(r, nameKey) || '—'}
+        </span>
+      ),
+    });
+  } else {
+    cols.push({
+      key: '_id',
+      label: 'ID',
+      thClass: 'w-40',
+      cell: (r) => (
+        <span className='font-mono text-xs text-muted-foreground'>
+          {r.customId || r._id || r.id || '—'}
+        </span>
+      ),
+    });
+  }
 
   // Status column (custom)
   cols.push({
@@ -457,8 +462,8 @@ function buildColumns(modelDef, can) {
     const { key, type, label } = f || {};
     if (!key) return;
 
-    // Skip explicit status (we already inserted custom)
-    if (key === 'status') return;
+    // Skip explicit status (we already inserted custom) and the name column
+    if (key === 'status' || key === nameKey) return;
 
     // Skip unwanted types entirely
     if (SKIP_TYPES.has(type)) return;
@@ -472,7 +477,7 @@ function buildColumns(modelDef, can) {
       return;
     }
 
-    const nice = label || titleize(key);
+    const nice = labelFor({ key, label });
 
     switch (type) {
       case 'image':
@@ -640,9 +645,14 @@ export default function DynamicTable() {
   );
 
   // Debounce the search input to prevent frequent re-renders
-  const debouncedSearch = debounce((value) => {
-    setSearchQuery(value);
-  }, 200); // Lower debounce delay to 200ms for faster response
+  // Created once, so typing actually debounces instead of firing on every key
+  const debouncedSearch = useMemo(
+    () =>
+      debounce((value) => {
+        setSearchQuery(value);
+      }, 250),
+    [],
+  );
   // Handle changes to search query and status
   const handleSearchChange = (e) => {
     const value = e.target.value;
@@ -671,6 +681,7 @@ export default function DynamicTable() {
 
   const items = pages?.pages.flatMap((p) => p.items || []) || [];
   const isBookingModel = modelKey === 'booking';
+  const [exportOpen, setExportOpen] = useState(false);
   const statusField =
     modelDef?.schema?.find((f) => f.key === 'status') || undefined;
   const statusOptions =
@@ -738,7 +749,9 @@ export default function DynamicTable() {
   );
 
   const loading = loadingDef || isLoading;
-  const title = modelDef?.meta?.title || modelDef?.key || modelKey;
+  const title = pluralLabel(
+    humanize(modelDef?.meta?.title || modelDef?.key || modelKey),
+  );
 
   useEffect(() => {
     if (
@@ -761,6 +774,7 @@ export default function DynamicTable() {
     if (selectedStatus === 'all') {
       // Fetch all data if filter is 'all'
       setSearchQuery(''); // Reset search query when switching to 'all' filter
+      setTempSearch('');
     }
   }, [selectedStatus]);
 
@@ -839,18 +853,19 @@ export default function DynamicTable() {
 
     // 1) optimistic update: drop from cache immediately
     const key = ['content-list', modelKey];
-    // const prev = queryClient.getQueryData(key);
+    const drop = (items = []) => items.filter((it) => (it._id || it.id) !== id);
 
-    queryClient.setQueryData(key, (old) => {
+    // Every cached list for this model (any search/status), infinite or flat
+    queryClient.setQueriesData({ queryKey: key }, (old) => {
       if (!old) return old;
-      const nextItems = (old.items || []).filter(
-        (it) => (it._id || it.id) !== id,
-      );
-      return {
-        ...old,
-        items: nextItems,
-        total: Math.max(0, (old.total || nextItems.length) - 1),
-      };
+      if (Array.isArray(old.pages)) {
+        return {
+          ...old,
+          pages: old.pages.map((p) => ({ ...p, items: drop(p.items) })),
+        };
+      }
+      if (Array.isArray(old.items)) return { ...old, items: drop(old.items) };
+      return old;
     });
 
     try {
@@ -858,6 +873,7 @@ export default function DynamicTable() {
       await api().delete(`/api/${modelKey}/moderation/${id}`);
       // (optional) ensure cache is fresh for other tabs/filters:
       await queryClient.invalidateQueries({ queryKey: key });
+      toast.success('Deleted.');
     } catch (e) {
       console.error(e);
       // 3) rollback on error: refetch the list
@@ -887,19 +903,31 @@ export default function DynamicTable() {
       <RequirePerm
         model={modelKey}
         action='read'
-        fallback={<div>You don't have access</div>}>
+        fallback={<AccessDenied />}>
         <Header
           modelKey={modelKey}
           title={title}
+          extra={
+            <Button variant='outline' onClick={() => setExportOpen(true)}>
+              <IconDownload className='h-4 w-4' />
+              Export
+            </Button>
+          }
           onCreate={() => navigate(`/content/${modelKey}/create`)}
+        />
+        <ExportDialog
+          key={modelKey}
+          openDialog={exportOpen}
+          setOpenDialog={setExportOpen}
+          defaultModel={modelKey}
         />
         <div className='p-4 md:p-6'>
           {errDef ? (
-            <div className='rounded-md border border-red-300 bg-red-50 p-4 text-red-700 dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-200'>
+            <div className='rounded-md border border-red-300 bg-red-50 p-4 text-destructive dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-200'>
               Failed to load model definition for <b>{modelKey}</b>.
             </div>
           ) : isError ? (
-            <div className='rounded-md border border-red-300 bg-red-50 p-4 text-red-700 dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-200'>
+            <div className='rounded-md border border-red-300 bg-red-50 p-4 text-destructive dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-200'>
               Failed to load data for <b>{modelKey}</b>.
             </div>
           ) : (
@@ -918,18 +946,17 @@ export default function DynamicTable() {
               onDelete={handleDelete} // ⬅️ use the optimistic handler
               onDuplicate={handleDuplicate}
               rightActions={
-                <div className='flex flex-wrap md:flex-nowrap justify-between w-full max-w-[22rem] gap-4'>
+                <div className='flex md:flex-nowrap justify-between w-full max-w-[22rem] gap-2 md:gap-4'>
                   <div className='w-full min-w-[5rem] '>
                     <Select
                       value={selectedStatus}
-                      onValueChange={setSelectedStatus} // Directly set the selected value
-                      className='w-full px-4 py-1.5 border border-gray-300 rounded-md:border-gray-700 dark:border-gray-600'>
-                      <SelectTrigger className='w-full px-4 py-2 border border-gray-300 rounded-md  outline-none ring-0 dark:border-gray-700'>
+                      onValueChange={setSelectedStatus}>
+                      <SelectTrigger className='w-full px-4 py-2 border border-border rounded-md  outline-none ring-0'>
                         <SelectValue placeholder='All Status' />
                       </SelectTrigger>
                       <SelectContent
                         className={
-                          '  border border-gray-300 rounded-md  outline-none ring-0 dark:border-gray-700'
+                          '  border border-border rounded-md  outline-none ring-0'
                         }>
                         <SelectItem value='all'>All Status</SelectItem>
                         {statusOptions.map((opt) => (
@@ -944,14 +971,13 @@ export default function DynamicTable() {
                     <div className='w-full min-w-[8rem] '>
                       <Select
                         value={selectedPaymentStatus}
-                        onValueChange={setSelectedPaymentStatus}
-                        className='w-full px-4 py-1.5 border border-gray-300 rounded-md:border-gray-700 dark:border-gray-600'>
-                        <SelectTrigger className='w-full px-4 py-2 border border-gray-300 rounded-md  outline-none ring-0 dark:border-gray-700'>
+                        onValueChange={setSelectedPaymentStatus}>
+                        <SelectTrigger className='w-full px-4 py-2 border border-border rounded-md  outline-none ring-0'>
                           <SelectValue placeholder='Payment Status' />
                         </SelectTrigger>
                         <SelectContent
                           className={
-                            '  border border-gray-300 rounded-md  outline-none ring-0 dark:border-gray-700'
+                            '  border border-border rounded-md  outline-none ring-0'
                           }>
                           <SelectItem value='all'>All Payments</SelectItem>
                           {paymentStatusOptions.map((opt) => (
@@ -966,8 +992,8 @@ export default function DynamicTable() {
                 </div>
               }
               leftActions={
-                <div className='flex flex-wrap md:flex-nowrap justify-between w-[20rem] gap-4'>
-                  <div className='relative w-full min-w-[20rem]'>
+                <div className='flex flex-wrap md:flex-nowrap justify-between w-full sm:w-[20rem] gap-4'>
+                  <div className='relative w-full sm:min-w-[20rem]'>
                     <IconSearch className='absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60' />
                     <Input
                       value={tempSearch}
@@ -997,11 +1023,11 @@ export default function DynamicTable() {
             setCancelReason('');
           }
         }}>
-        <DialogContent className='max-w-4xl bg-white dark:bg-gray-950 border border-gray-100 dark:border-gray-800 shadow-2xl sm:rounded-2xl p-0 overflow-hidden'>
-          <DialogHeader className='px-6 py-5 bg-gray-50/80 dark:bg-gray-900/80 border-b border-gray-100 dark:border-gray-800'>
+        <DialogContent className='sm:max-w-4xl bg-background border border-border shadow-2xl sm:rounded-2xl p-0 overflow-hidden'>
+          <DialogHeader className='px-6 py-5 bg-muted/40 border-b border-border'>
             <DialogTitle className='pr-10'>
               <div className='flex items-center gap-4 min-w-0'>
-                <span className='font-bold text-xl md:text-2xl text-gray-900 dark:text-white break-words leading-tight min-w-0'>
+                <span className='font-bold text-xl md:text-2xl text-foreground break-words leading-tight min-w-0'>
                   {detailTitle}
                 </span>
                 {detailStatus && (
@@ -1012,8 +1038,8 @@ export default function DynamicTable() {
               </div>
             </DialogTitle>
             {transactionId && (
-              <DialogDescription className='mt-2 flex items-center text-sm text-gray-500 font-medium'>
-                <span className='mr-2 uppercase tracking-wide text-[10px] bg-gray-200 dark:bg-gray-800 px-2 py-0.5 rounded-full'>
+              <DialogDescription className='mt-2 flex items-center text-sm text-muted-foreground font-medium'>
+                <span className='mr-2 uppercase tracking-wide text-[10px] bg-muted px-2 py-0.5 rounded-full'>
                   txn_id
                 </span>
                 {transactionId}
@@ -1022,9 +1048,13 @@ export default function DynamicTable() {
           </DialogHeader>
 
           <div
-            className='grid md:grid-cols-2 gap-x-6 gap-y-6 max-h-[65vh] overflow-y-auto overflow-x-hidden px-6 py-6 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-200 dark:[&::-webkit-scrollbar-thumb]:bg-gray-700 [&::-webkit-scrollbar-thumb]:rounded-full'
+            className='grid md:grid-cols-2 gap-x-6 gap-y-6 max-h-[65vh] overflow-y-auto overflow-x-hidden px-6 py-6 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-muted dark:[&::-webkit-scrollbar-thumb]:bg-gray-700 [&::-webkit-scrollbar-thumb]:rounded-full'
           >
-            {visibleFields.map((field) => {
+            {isBookingModel ? (
+              <div className='md:col-span-2'>
+                <BookingSummary row={selectedRow} />
+              </div>
+            ) : visibleFields.map((field) => {
               const takesFullWidth =
                 field.type === 'object[]' ||
                 field.type === 'image[]' ||
@@ -1037,10 +1067,10 @@ export default function DynamicTable() {
                   key={field.key}
                   className={`flex flex-col gap-1.5 ${
                     takesFullWidth ? 'md:col-span-2' : 'md:col-span-1'
-                  } bg-white dark:bg-gray-900 border shadow-sm border-gray-100 dark:border-gray-800 rounded-xl p-4`}
+                  } bg-card border border-border rounded-xl p-4`}
                 >
-                  <span className='text-[11px] uppercase tracking-[0.08em] font-semibold text-gray-400 dark:text-gray-500'>
-                    {field.label || titleize(field.key)}
+                  <span className='text-xs font-semibold uppercase tracking-wider text-muted-foreground'>
+                    {labelFor(field)}
                   </span>
                   {readOnlyField(field, selectedRow)}
                 </div>
@@ -1048,63 +1078,65 @@ export default function DynamicTable() {
             })}
           </div>
 
-          <DialogFooter className='px-6 py-4 bg-gray-50/80 dark:bg-gray-900/80 border-t border-gray-100 dark:border-gray-800 flex flex-col gap-3 sm:flex-row sm:justify-end sm:items-center'>
+          <DialogFooter className='px-6 py-4 bg-muted/40 border-t border-border flex flex-col gap-3 sm:flex-row sm:justify-end sm:items-center'>
             {isBookingModel ? (
               <>
-                <Button
-                  type='button'
-                  variant='secondary'
-                  className='rounded-full px-5 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors'
-                  onClick={() => applyStatus('pending')}>
-                  Mark Pending
-                </Button>
-                <Button 
-                  type='button' 
-                  className='rounded-full px-5 bg-blue-600 hover:bg-blue-700 text-white shadow-md transition-colors'
-                  onClick={() => applyStatus('confirmed')}>
-                  Confirm Booking
-                </Button>
-                <Button
-                  type='button'
-                  variant='destructive'
-                  className='rounded-full px-5 hover:bg-red-600 transition-colors'
-                  onClick={() => {
-                    setCancelReason(selectedRow?.cancellationReason || '');
-                    setReasonOpen(true);
-                  }}>
-                  Cancel Booking
-                </Button>
+                {detailStatus !== 'pending' && detailStatus !== 'cancelled' && (
+                  <Button
+                    type='button'
+                    variant='outline'
+                    onClick={() => applyStatus('pending')}>
+                    Mark Pending
+                  </Button>
+                )}
+                {detailStatus !== 'confirmed' && detailStatus !== 'cancelled' && (
+                  <Button type='button' onClick={() => applyStatus('confirmed')}>
+                    Confirm Booking
+                  </Button>
+                )}
+                {detailStatus !== 'cancelled' && (
+                  <Button
+                    type='button'
+                    variant='destructive'
+                    onClick={() => {
+                      setCancelReason(selectedRow?.cancellationReason || '');
+                      setCancelOpen(true);
+                    }}>
+                    Cancel Booking
+                  </Button>
+                )}
               </>
-            ) : (
+            ) : statusField ? (
               <>
-                <Button
-                  type='button'
-                  variant='outline'
-                  className='rounded-full border-gray-300 dark:border-gray-600 px-5 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all font-medium text-gray-700 dark:text-gray-300'
-                  onClick={() => applyStatus(statusDraft)}>
-                  Save Draft
-                </Button>
-                <Button
-                  type='button'
-                  className='rounded-full px-6 bg-indigo-600 hover:bg-indigo-700 text-white shadow-md hover:shadow-lg transition-all font-medium'
-                  onClick={() => applyStatus(statusPublished)}>
-                  Publish
-                </Button>
-                <Button
-                  type='button'
-                  variant='destructive'
-                  className='rounded-full px-5 bg-rose-500 hover:bg-rose-600 shadow-sm hover:shadow transition-all font-medium'
-                  onClick={() => applyStatus(statusRejected)}>
-                  Reject
-                </Button>
+                {detailStatus !== statusDraft && (
+                  <Button
+                    type='button'
+                    variant='outline'
+                    onClick={() => applyStatus(statusDraft)}>
+                    Save Draft
+                  </Button>
+                )}
+                {detailStatus !== statusPublished && (
+                  <Button type='button' onClick={() => applyStatus(statusPublished)}>
+                    Publish
+                  </Button>
+                )}
+                {detailStatus !== statusRejected && (
+                  <Button
+                    type='button'
+                    variant='destructive'
+                    onClick={() => applyStatus(statusRejected)}>
+                    Reject
+                  </Button>
+                )}
               </>
-            )}
+            ) : null}
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
-        <DialogContent className='sm:max-w-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 shadow-xl'>
+        <DialogContent className='sm:max-w-lg bg-card border border-border shadow-xl'>
           <DialogHeader>
             <DialogTitle>Cancel Booking</DialogTitle>
             <DialogDescription>

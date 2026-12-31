@@ -13,7 +13,7 @@ export default function SwitchField({ checked, onChange, field, label }) {
 
       {/* Label wraps if needed, preventing overflow */}
       <label
-        className="text-sm text-gray-700 dark:text-gray-300 cursor-pointer break-words min-w-0"
+        className="text-sm text-foreground/80 cursor-pointer break-words min-w-0"
         onClick={() => onChange(!checked)}
       >
         {label || field?.label || field?.key}

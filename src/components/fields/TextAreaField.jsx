@@ -38,7 +38,7 @@ export default function TextAreaField({
   return (
     <div className="flex flex-col gap-1">
       {label && (
-        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label className="text-sm font-medium text-foreground/80">
           {label}
         </label>
       )}
@@ -46,10 +46,10 @@ export default function TextAreaField({
         className={`w-full px-3 py-2 rounded-lg border transition-colors
           ${
             isValid
-              ? "border-gray-300 dark:border-gray-700"
+              ? "border-border"
               : "border-red-500 dark:border-red-500"
           }
-          bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200 focus:outline-none`}
+          bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-ring/15`}
         rows={4}
         value={value || ""}
         placeholder={`Enter ${placeholder || label}`}
@@ -59,7 +59,7 @@ export default function TextAreaField({
       />
       {/* Show error message only if the input is invalid and focused */}
       {!isValid && hasFocus && (
-        <p className="text-red-500 text-xs mt-1">{error}</p>
+        <p className="text-destructive text-xs mt-1">{error}</p>
       )}
     </div>
   );

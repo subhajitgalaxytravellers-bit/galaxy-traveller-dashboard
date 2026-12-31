@@ -22,7 +22,7 @@ function getExt(name = "") {
 
 function pickIcon(ext) {
   if (["pdf"].includes(ext))
-    return { Icon: IconFileText, tint: "text-red-600 dark:text-red-400" };
+    return { Icon: IconFileText, tint: "text-destructive dark:text-red-400" };
   if (["xls", "xlsx", "csv"].includes(ext))
     return {
       Icon: IconFileSpreadsheet,
@@ -31,15 +31,15 @@ function pickIcon(ext) {
   if (["zip", "rar", "7z"].includes(ext))
     return { Icon: IconFileZip, tint: "text-amber-600 dark:text-amber-400" };
   if (["js", "ts", "json", "css", "html"].includes(ext))
-    return { Icon: IconFileCode, tint: "text-indigo-600 dark:text-indigo-400" };
+    return { Icon: IconFileCode, tint: "text-primary dark:text-indigo-400" };
   if (["sql", "db"].includes(ext))
     return {
       Icon: IconFileDatabase,
       tint: "text-fuchsia-600 dark:text-fuchsia-400",
     };
   if (["doc", "docx", "txt", "md", "rtf"].includes(ext))
-    return { Icon: IconFileText, tint: "text-blue-600 dark:text-blue-400" };
-  return { Icon: IconFile, tint: "text-gray-500 dark:text-gray-400" };
+    return { Icon: IconFileText, tint: "text-primary dark:text-blue-400" };
+  return { Icon: IconFile, tint: "text-muted-foreground" };
 }
 
 export default function FileCard({
@@ -67,21 +67,21 @@ export default function FileCard({
     <div
       className={[
         "w-full max-w-[9rem] select-none rounded-lg border shadow-sm",
-        "bg-white border-gray-200 text-gray-900",
-        "dark:bg-gray-900 dark:border-gray-700 dark:text-gray-100",
+        "bg-card border-border text-foreground",
+        "",
         className,
       ].join(" ")}
       title={displayName}
     >
       {/* Preview box (portrait), hover group + clipping */}
       <div className="relative group overflow-hidden rounded-t-lg">
-        <div className="flex items-center justify-center w-full aspect-[3/4] bg-gray-50 dark:bg-gray-800">
+        <div className="flex items-center justify-center w-full aspect-[3/4] bg-muted">
           <Icon className={`h-10 w-10 ${tint}`} aria-hidden="true" />
         </div>
 
         {/* Extension pill */}
         {ext && (
-          <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-white/90 text-gray-700 shadow-sm dark:bg-gray-900/80 dark:text-gray-200">
+          <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-white/90 text-foreground/80 shadow-sm">
             {ext.toUpperCase()}
           </span>
         )}
@@ -99,7 +99,7 @@ export default function FileCard({
           <Button
             size="icon"
             variant="secondary"
-            className="bg-white/90 border border-gray-200 hover:bg-white dark:bg-gray-900/80 dark:border-gray-700 dark:hover:bg-gray-900"
+            className="bg-white/90 border border-border hover:bg-card"
             onClick={() => window.open(url, "_blank", "noopener,noreferrer")}
             aria-label="View"
             title="View"
@@ -115,7 +115,7 @@ export default function FileCard({
             onClick={onDownload}
             disabled={downloading}
             variant="secondary"
-            className="bg-white/90 border border-gray-200 hover:bg-white dark:bg-gray-900/80 dark:border-gray-700 dark:hover:bg-gray-900"
+            className="bg-white/90 border border-border hover:bg-card"
           >
             <IconDownload className="h-4 w-4" />
             <span className="sr-only">Download</span>

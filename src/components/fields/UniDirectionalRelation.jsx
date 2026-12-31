@@ -1,6 +1,7 @@
 import React from "react";
 import RelationInput from "./RelationInput";
 import api from "@/lib/api";
+import { labelFor } from "@/lib/naming";
 
 export default function UniDirectionalRelation({
   field,
@@ -24,15 +25,14 @@ export default function UniDirectionalRelation({
     api()
       .get(`/api/relations/${field.kind}/${nodeId}`)
       .then((res) => {
-        const ids = res.data.relations.map((r) => {
-          const from = String(r.from.id);
-          const to = String(r.to.id);
+        const ids = (res?.data?.relations || []).map((r) => {
+          const from = String(r?.from?.id);
+          const to = String(r?.to?.id);
           const node = String(nodeId);
 
           return from === node ? to : from;
         });
 
-        console.log("ids", ids, "res", res.data);
 
         initialRef.current = ids;
         setSelected(ids);
@@ -74,37 +74,14 @@ export default function UniDirectionalRelation({
     });
   };
 
-  // console.log(
-  //   "field",
-  //   field,
-  //   "nodeId",
-  //   nodeId,
-  //   "selected",
-  //   selected,
-  //   "initialRef",
-  //   initialRef.current,
-  //   "onTrackChanges",
-  //   onTrackChanges,
-  //   "options",
-  //   options,
-  //   "pages",
-  //   pages,
-  //   "getOptions",
-  //   getOptions,
-  //   "searchOptions",
-  //   searchOptions,
-  //   "nameKey",
-  //   nameKey
-  // );
 
-  console.log("selected", selected);
 
   return (
     <RelationInput
       multiple
       value={selected}
       onChange={handleChange}
-      placeholder={`Select ${field.label || field.key}`}
+      label={labelFor(field)}
       options={options}
       nameKey={nameKey}
       pages={pages}

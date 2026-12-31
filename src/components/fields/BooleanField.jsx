@@ -12,7 +12,7 @@ export default function BooleanField({ value, onChange, field, label }) {
       />
 
       {/* Label should wrap, not overflow */}
-      <label className="text-sm text-gray-700 dark:text-gray-300 cursor-pointer break-words">
+      <label className="text-sm text-foreground/80 cursor-pointer break-words">
         {label || field.label || field.key}
       </label>
     </div>

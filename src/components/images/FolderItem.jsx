@@ -32,36 +32,36 @@ export default function FolderItem({
           "group relative w-full min-w-[12rem] rounded-xl border px-4 py-3",
           "flex items-center gap-3 text-left",
           // theming
-          "bg-white/80 backdrop-blur-sm dark:bg-gray-900/60",
-          "border-gray-200 dark:border-gray-900",
-          "text-gray-900 dark:text-gray-200",
+          "bg-white/80 backdrop-blur-sm",
+          "border-border",
+          "text-foreground",
           // interaction
           "transition-all duration-200 ease-out",
           "hover:shadow-sm hover:-translate-y-[1px]",
-          "focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40",
+          "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
           // active state
           isActive
-            ? "ring-1 ring-indigo-400/60 border-indigo-300 dark:ring-indigo-500/40 dark:border-indigo-500/50 bg-indigo-50/40 dark:bg-indigo-900/20"
-            : "hover:border-indigo-300/70 dark:hover:border-indigo-400/60",
+            ? "ring-1 ring-ring/60 border-indigo-300 dark:ring-ring/40 dark:border-ring/50 bg-indigo-50/40 dark:bg-indigo-900/20"
+            : "hover:border-indigo-300/70 dark:hover:border-ring/60",
         ].join(" ")}
       >
         {/* Icon bubble */}
         <span
           className={[
             "grid place-items-center h-10 w-10 shrink-0 rounded-lg border",
-            "border-gray-200 bg-gray-50 dark:border-gray-900 dark:bg-gray-900",
+            "border-border bg-muted",
             "transition-all duration-200",
             isActive
-              ? "ring-1 ring-indigo-300/60 dark:ring-indigo-500/40 bg-white dark:bg-gray-900"
-              : "group-hover:ring-1 group-hover:ring-indigo-200/70 dark:group-hover:ring-indigo-400/40",
+              ? "ring-1 ring-indigo-300/60 dark:ring-ring/40 bg-card"
+              : "group-hover:ring-1 group-hover:ring-indigo-200/70 dark:group-hover:ring-ring/40",
           ].join(" ")}
         >
           <IconFolders
             className={[
               "h-5 w-5 transition-transform duration-200",
               isActive
-                ? "scale-110 text-indigo-600 dark:text-indigo-400"
-                : "text-gray-500 dark:text-gray-400 group-hover:scale-110",
+                ? "scale-110 text-primary dark:text-indigo-400"
+                : "text-muted-foreground group-hover:scale-110",
             ].join(" ")}
           />
         </span>
@@ -74,13 +74,13 @@ export default function FolderItem({
             </span>
             {/* Active pill */}
             {isActive && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">
+              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-indigo-100 text-primary dark:bg-indigo-900/50 dark:text-indigo-300">
                 active
               </span>
             )}
           </div>
           {subtitle ? (
-            <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400 truncate">
+            <p className="mt-0.5 text-xs text-muted-foreground truncate">
               {subtitle}
             </p>
           ) : null}
@@ -88,7 +88,7 @@ export default function FolderItem({
 
         {/* Chevron */}
         <IconChevronRight
-          className="h-4 w-4 shrink-0 text-gray-400 dark:text-gray-500 opacity-0 -translate-x-1 transition-all duration-200 group-hover:opacity-80 group-hover:translate-x-0"
+          className="h-4 w-4 shrink-0 text-muted-foreground opacity-0 -translate-x-1 transition-all duration-200 group-hover:opacity-80 group-hover:translate-x-0"
           aria-hidden="true"
         />
 

@@ -94,13 +94,13 @@ export default function CreateFolderDialog({
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="sm:max-w-[420px]  border border-gray-300 dark:border-gray-700">
+      <DialogContent className="sm:max-w-[420px]  border border-border">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-2">
-          <label className="text-sm text-gray-600 dark:text-gray-300">
+          <label className="text-sm text-foreground/80">
             Folder name
           </label>
           <input
@@ -110,11 +110,11 @@ export default function CreateFolderDialog({
             onKeyDown={(e) => {
               if (e.key === "Enter" && !busy) createFolder();
             }}
-            className="w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
             placeholder="e.g. images-2025"
             autoFocus
           />
-          <div className="text-xs text-gray-500">
+          <div className="text-xs text-muted-foreground">
             Will be created under:{" "}
             <code>{stripToPrefix(parent || "") || "/"}</code>
           </div>
@@ -129,7 +129,7 @@ export default function CreateFolderDialog({
           <Button
             onClick={createFolder}
             disabled={busy}
-            className="bg-indigo-600 text-white hover:bg-indigo-700"
+            className="bg-primary text-white hover:bg-primary/90"
           >
             {busy ? "Creating…" : "Create"}
           </Button>

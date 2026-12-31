@@ -195,7 +195,7 @@ const ImageManager = ({ initialPath = "", currentUser }) => {
 
   return (
     <div className="w-full h-full flex flex-col p-4 sm:p-6 overflow-y-auto custom-y-scroll ">
-      <div className="toolbar px-2 sticky -top-6 z-10 bg-white/80 dark:bg-gray-900/80 backdrop-blur supports-[backdrop-filter]:bg-white/60 dark:supports-[backdrop-filter]:bg-gray-900/60 w-full h-fit flex items-center gap-2 py-1.5">
+      <div className="toolbar px-2 sticky -top-6 z-10 bg-white/80 backdrop-blur supports-[backdrop-filter]:bg-white/60 dark:supports-[backdrop-filter]:bg-gray-900/60 w-full h-fit flex items-center gap-2 py-1.5">
         <div className="min-w-0 flex-1 overflow-x-auto">
           <GCSBreadcrumb
             currentPath={currentPath}
@@ -244,7 +244,7 @@ const ImageManager = ({ initialPath = "", currentUser }) => {
               return (
                 <ImageComponent
                   key={img.name}
-                  imageUrl={img.publicUrl}
+                  imageUrl={img.url || img.publicUrl}
                   onDelete={() => deleteByName(filename)}
                   onDownload={() => downloadItem(img)}
                   downloading={downloading}

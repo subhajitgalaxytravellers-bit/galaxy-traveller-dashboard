@@ -11,44 +11,48 @@ export function Header({
   modelKey,
   title,
   right,
+  extra = null,
   onCreate,
   createLabel = "Create",
 }) {
-  const { toggle } = useSidebar();
+  const { toggle, open } = useSidebar();
 
   return (
-    <header className="flex items-center justify-between min-h-16 h-16 px-5 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
-      <div className="flex items-center gap-3">
+    <header className="flex h-16 min-h-16 items-center justify-between gap-3 border-b border-border bg-card/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-card/80 sm:px-6">
+      <div className="flex min-w-0 items-center gap-3">
         <button
           onClick={toggle}
-          className="p-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+          className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           aria-label={open ? "Collapse sidebar" : "Expand sidebar"}
           aria-expanded={open}
           title={open ? "Collapse" : "Expand"}
         >
           {open ? (
-            <IconLayoutSidebarLeftCollapse className="h-5 w-5 text-gray-700 dark:text-gray-300" />
+            <IconLayoutSidebarLeftCollapse className="h-5 w-5" />
           ) : (
-            <IconLayoutSidebarLeftExpand className="h-5 w-5 text-gray-700 dark:text-gray-300" />
+            <IconLayoutSidebarLeftExpand className="h-5 w-5" />
           )}
         </button>
-        <h1 className="text-lg font-semibold text-gray-900 dark:text-gray-100 tracking-tight capitalize">
+        <h1 className="truncate text-lg font-semibold tracking-tight text-foreground">
           {title}
         </h1>
       </div>
 
-      {right ??
-        (onCreate && (
-          <PermButton
-            model={modelKey}
-            action="create"
-            onClick={onCreate}
-            className="flex items-center px-3 py-2 gap-2 bg-indigo-600 hover:bg-indigo-700 text-white"
-          >
-            <IconPlus className="h-4 w-4" />
-            {createLabel}
-          </PermButton>
-        ))}
+      <div className="flex items-center gap-2">
+        {extra}
+        {right ??
+          (onCreate && (
+            <PermButton
+              model={modelKey}
+              action="create"
+              onClick={onCreate}
+              className="flex items-center gap-2"
+            >
+              <IconPlus className="h-4 w-4" />
+              {createLabel}
+            </PermButton>
+          ))}
+      </div>
     </header>
   );
 }

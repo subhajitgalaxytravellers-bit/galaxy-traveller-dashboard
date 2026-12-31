@@ -15,15 +15,15 @@ function avatarFallback(name = "") {
 }
 function RolePill({ role }) {
   const map = {
-    admin: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300",
+    admin: "bg-red-100 text-destructive dark:bg-red-900/30 dark:text-red-300",
     creator:
-      "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300",
+      "bg-indigo-100 text-primary dark:bg-indigo-900/30 dark:text-indigo-300",
     client:
       "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
   };
   const cls =
     map[String(role).toLowerCase()] ||
-    "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300";
+    "bg-muted text-foreground/80";
   return (
     <span
       className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${cls}`}
@@ -37,10 +37,10 @@ function StatusPill({ status }) {
   const s = String(status || "active").toLowerCase();
   const map = {
     active: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
-    inactive: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300",
+    inactive: "bg-red-100 text-destructive dark:bg-red-900/30 dark:text-red-300",
     suspended: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300",
   };
-  const cls = map[s] || "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300";
+  const cls = map[s] || "bg-muted text-foreground/80";
   return (
     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${cls}`}>
       {s}
@@ -58,19 +58,19 @@ export default function UserCard({
   canDelete,
 }) {
   return (
-    <div className="rounded-xl border border-transparent ring-1 ring-black/5 dark:ring-white/10 bg-white/70 dark:bg-gray-900/60 hover:shadow-sm transition">
+    <div className="rounded-xl border border-transparent ring-1 ring-black/5 dark:ring-white/10 bg-white/70 hover:shadow-sm transition">
       <div className="p-3 px-4">
         <div className="flex items-center gap-4">
           {/* avatar & name */}
           <div className="flex items-center gap-3 w-48 sm:w-64 shrink-0">
             <div className="h-10 w-10 shrink-0 rounded-full ring-1 ring-black/5 dark:ring-white/10 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 grid place-items-center overflow-hidden">
-              <Avatar className="w-10 h-10 ring-2 rounded-md ring-gray-200 dark:ring-gray-700">
+              <Avatar className="w-10 h-10 ring-2 rounded-md ring-gray-200">
                 <AvatarImage
                   className="w-10 h-10 rounded-md"
                   src={user.profileImg || undefined}
                   alt={user.name || "Avatar"}
                 />
-                <AvatarFallback className="bg-gray-100 dark:bg-gray-800 rounded-md text-gray-700 dark:text-gray-300 font-medium">
+                <AvatarFallback className="bg-muted rounded-md text-foreground/80 font-medium">
                   {avatarFallback(user.name)}
                 </AvatarFallback>
               </Avatar>
@@ -100,7 +100,7 @@ export default function UserCard({
             ) ? (
               <RolePill role={roleText} />
             ) : (
-              <span className="text-[11px] px-1.5 py-0.5 rounded border border-black/5 dark:border-white/10 text-gray-600 dark:text-gray-300">
+              <span className="text-[11px] px-1.5 py-0.5 rounded border border-black/5 text-foreground/80">
                 {roleText}
               </span>
             )}
@@ -117,7 +117,7 @@ export default function UserCard({
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
-                    className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-muted-foreground focus:outline-none ring-0 focus:ring-0"
+                    className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground focus:outline-none ring-0 focus:ring-0"
                     aria-label="Open menu"
                   >
                     <IconDotsVertical className="h-4 w-4" />
@@ -125,7 +125,7 @@ export default function UserCard({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="end"
-                  className="min-w-[160px] border border-gray-200 dark:border-gray-700"
+                  className="min-w-[160px] border border-border"
                 >
                   {canEdit && (
                     <DropdownMenuItem onClick={onEdit} className="gap-2">

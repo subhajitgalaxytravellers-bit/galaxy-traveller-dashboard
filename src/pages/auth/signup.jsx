@@ -67,7 +67,7 @@ export default function SignupForm() {
         <>
           <div className='grid grid-cols-1 gap-3'>
             <div>
-              <label className='text-sm font-medium text-gray-900 dark:text-gray-100'>
+              <label className='text-sm font-medium text-foreground'>
                 Name
               </label>
               <Input
@@ -79,7 +79,7 @@ export default function SignupForm() {
               />
             </div>
             <div>
-              <label className='text-sm font-medium text-gray-900 dark:text-gray-100'>
+              <label className='text-sm font-medium text-foreground'>
                 Email
               </label>
               <Input
@@ -92,7 +92,7 @@ export default function SignupForm() {
               />
             </div>
             <div>
-              <label className='text-sm font-medium text-gray-900 dark:text-gray-100'>
+              <label className='text-sm font-medium text-foreground'>
                 Phone
               </label>
               <Input
@@ -106,7 +106,7 @@ export default function SignupForm() {
             </div>
           </div>
 
-          {error && <p className='text-sm text-red-600'>{error}</p>}
+          {error && <p className='text-sm text-destructive'>{error}</p>}
 
           <Button
             onClick={onContinue}
@@ -118,11 +118,11 @@ export default function SignupForm() {
       ) : (
         <>
           <div className=' flex flex-col items-center justify-center space-y-4'>
-            <p className='text-sm text-gray-600 dark:text-gray-300 my-3'>
+            <p className='text-sm text-foreground/80 my-3'>
               Enter the code sent to <b>{form.email}</b>
             </p>
             <OtpInput value={otp} onChange={setOtp} />
-            {error && <p className='text-sm text-red-600'>{error}</p>}
+            {error && <p className='text-sm text-destructive'>{error}</p>}
             <div className='flex items-center justify-center my-5 gap-2'>
               <Button onClick={onVerify} disabled={loading || otp.length !== 6}>
                 {loading ? 'Verifying...' : 'Create account'}
@@ -130,7 +130,7 @@ export default function SignupForm() {
             </div>
             <button
               type='button'
-              className='text-xs text-gray-600 dark:text-gray-300 underline disabled:opacity-50'
+              className='text-xs text-foreground/80 underline disabled:opacity-50'
               disabled={left > 0}
               onClick={onContinue}>
               {left > 0 ? `Resend in ${left}s` : 'Resend code'}

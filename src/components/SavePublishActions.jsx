@@ -75,7 +75,7 @@ export default function SavePublishActions({
   return (
     <div
       className={
-        'max-w-full w-full flex flex-col gap-2 bg-white dark:bg-gray-900 p-4  rounded-lg '
+        'max-w-full w-full flex flex-col gap-2 bg-card p-4  rounded-lg '
       }
       aria-busy={!!loading}>
       {showPublish && (
@@ -86,7 +86,7 @@ export default function SavePublishActions({
           onClick={() => run('publish')}
           className={`w-full gap-1`}>
           <IconUpload className='h-4 w-4' />
-          {loading === 'publish' ? 'Publishingƒ?İ' : publishLabel}
+          {loading === 'publish' ? 'Publishing…' : publishLabel}
         </Button>
       )}
 
@@ -99,7 +99,7 @@ export default function SavePublishActions({
             onClick={() => run('save')}
             className={`flex-1 sm:w-auto gap-1`}>
             <IconDeviceFloppy className='h-4 w-4' />
-            {loading === 'save' ? 'Savingƒ?İ' : saveLabel}
+            {loading === 'save' ? 'Saving…' : saveLabel}
           </Button>
         )}
 
@@ -111,7 +111,7 @@ export default function SavePublishActions({
             onClick={handleReject}
             className={`flex-1 sm:w-auto gap-1`}>
             <IconBan className='h-4 w-4' />
-            {loading === 'reject' ? 'Rejectingƒ?İ' : rejectLabel}
+            {loading === 'reject' ? 'Rejecting…' : rejectLabel}
           </Button>
         )}
       </div>
@@ -125,7 +125,7 @@ export default function SavePublishActions({
           onClick={() => run('confirm')}
           className='w-full gap-1'>
           <IconCheck className='h-4 w-4' />
-          {loading === 'confirm' ? 'Confirmingƒ?İ' : confirmLabel}
+          {loading === 'confirm' ? 'Confirming…' : confirmLabel}
         </Button>
       )}
 
@@ -137,7 +137,7 @@ export default function SavePublishActions({
           onClick={() => run('pending')}
           className='w-full gap-1'>
           <IconClock className='h-4 w-4' />
-          {loading === 'pending' ? 'Updatingƒ?İ' : pendingLabel}
+          {loading === 'pending' ? 'Updating…' : pendingLabel}
         </Button>
       )}
 
@@ -149,7 +149,7 @@ export default function SavePublishActions({
           onClick={() => run('cancel')}
           className='w-full gap-1'>
           <IconBan className='h-4 w-4' />
-          {loading === 'cancel' ? 'Cancellingƒ?İ' : cancelLabel}
+          {loading === 'cancel' ? 'Cancelling…' : cancelLabel}
         </Button>
       )}
 

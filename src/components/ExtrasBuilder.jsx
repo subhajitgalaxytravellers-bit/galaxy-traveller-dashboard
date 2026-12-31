@@ -57,7 +57,7 @@ export default function ExtrasBuilder({ storageKey, onChange }) {
         </Button>
       </div>
 
-      <div className="text-xs text-gray-500">
+      <div className="text-xs text-muted-foreground">
         Extras values are saved under <code>values.extras</code> and submitted
         with the form.
       </div>
@@ -69,7 +69,7 @@ export default function ExtrasBuilder({ storageKey, onChange }) {
             className="flex items-center justify-between rounded border p-2"
           >
             <span className="text-sm">
-              {d.name} <span className="text-gray-400">({d.type})</span>
+              {d.name} <span className="text-muted-foreground">({d.type})</span>
             </span>
             <Button
               type="button"

@@ -54,7 +54,7 @@ export default function OtpInput({
           value={(value || "")[i] || ""}
           onChange={(e) => onChangeBox(i, e)}
           onKeyDown={(e) => onKeyDown(i, e)}
-          className="h-10 w-10 text-center rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-base"
+          className="h-10 w-10 text-center rounded-md border border-border bg-card text-base"
         />
       ))}
     </div>

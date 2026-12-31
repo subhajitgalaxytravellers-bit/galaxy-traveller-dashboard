@@ -110,9 +110,9 @@ export default function UserPanel() {
 
   return (
     <div className="p-4 md:p-6">
-      <div className="rounded-2xl border border-transparent ring-1 ring-black/5 dark:ring-white/10 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
+      <div className="rounded-2xl border border-transparent ring-1 ring-black/5 dark:ring-white/10 bg-white/70 backdrop-blur-sm">
         {/* top bar */}
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-black/5 dark:border-white/10">
+        <div className="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-black/5">
           <div className="text-base font-semibold">Users</div>
           <div className="ml-auto flex items-center gap-2">
             <div className="relative">

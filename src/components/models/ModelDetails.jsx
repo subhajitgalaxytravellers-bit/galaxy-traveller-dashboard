@@ -39,7 +39,7 @@ export default function ModelDetails({ model = null }) {
               Field editor will come here next (description, image, relations,
               etc.).
             </p>
-            <pre className="text-xs bg-zinc-50 dark:bg-zinc-900 rounded p-2 overflow-auto">
+            <pre className="text-xs bg-muted rounded p-2 overflow-auto">
               {JSON.stringify(model.fields ?? [], null, 2)}
             </pre>
           </div>

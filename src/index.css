@@ -1,17 +1,16 @@
-@tailwind utilities;
 @import "tailwindcss";
-@import "tailwindcss/preflight";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 :root {
-  font-family: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-feature-settings: 'cv11', 'ss01';
   line-height: 1.5;
   font-weight: 400;
 
-  color-scheme: light dark;
-  color: #0f172a;
-  background-color: #f8fafc;
+  color-scheme: light;
+  color: var(--foreground);
+  background-color: var(--background);
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -19,37 +18,37 @@
   -moz-osx-font-smoothing: grayscale;
 
   --radius: 0.625rem;
-  --background: #f8fafc;
-  --foreground: #020617;
+  --background: #f6f7f9;
+  --foreground: #0f172a;
   --card: #ffffff;
-  --card-foreground: #020617;
+  --card-foreground: #0f172a;
   --popover: #ffffff;
-  --popover-foreground: #020617;
-  --primary: #2563eb;
+  --popover-foreground: #0f172a;
+  --primary: #0b6b76;
   --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
+  --secondary: #eef1f4;
   --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
+  --muted: #f1f3f6;
   --muted-foreground: #64748b;
-  --accent: #f1f5f9;
-  --accent-foreground: #0f172a;
-  --destructive: #ef4444;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #3b82f6;
-  --chart-1: #2563eb;
-  --chart-2: #10b981;
+  --accent: #eaf4f5;
+  --accent-foreground: #0a4d55;
+  --destructive: #dc2626;
+  --border: #e4e7ec;
+  --input: #dde1e7;
+  --ring: #0b6b76;
+  --chart-1: #0b6b76;
+  --chart-2: #14b8a6;
   --chart-3: #f59e0b;
   --chart-4: #6366f1;
   --chart-5: #ec4899;
   --sidebar: #ffffff;
   --sidebar-foreground: #0f172a;
-  --sidebar-primary: #2563eb;
+  --sidebar-primary: #0b6b76;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f1f5f9;
-  --sidebar-accent-foreground: #0f172a;
-  --sidebar-border: #e2e8f0;
-  --sidebar-ring: #3b82f6;
+  --sidebar-accent: #eaf4f5;
+  --sidebar-accent-foreground: #0a4d55;
+  --sidebar-border: #e4e7ec;
+  --sidebar-ring: #0b6b76;
 }
 
 /* Add this in globals.css or tailwind.css */
@@ -71,9 +70,9 @@ input[type="number"] {
 }
 
 .dark .custom-quill-toolbar.ql-toolbar {
-  border-color: #1c244b;
-  background-color: #1e264d;
-  color: #e0e7ff !important;
+  border-color: var(--border);
+  background-color: var(--muted);
+  color: var(--foreground) !important;
 }
 
 /* Editor container */
@@ -84,8 +83,8 @@ input[type="number"] {
 }
 
 .dark .ql-container {
-  border-color: #1c244b !important;
-  background-color: #030510 !important;
+  border-color: var(--border) !important;
+  background-color: var(--card) !important;
 }
 
 /* Editor text area */
@@ -97,7 +96,7 @@ input[type="number"] {
 }
 
 .dark .ql-editor {
-  color: #e0e7ff;
+  color: var(--foreground);
 }
 
 /* scope this to your editor wrapper if you want */
@@ -111,11 +110,11 @@ input[type="number"] {
 
 @layer components {
   .custom-quill-toolbar.ql-toolbar {
-    @apply border border-gray-400 rounded-md bg-gray-100 dark:bg-gray-800;
+    @apply border border-border rounded-md bg-muted;
   }
 
   .ql-container {
-    @apply border border-gray-400 rounded-md;
+    @apply border border-border rounded-md;
   }
 
   .ql-editor {
@@ -174,20 +173,9 @@ button:focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
 } */
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
-  }
-}
 
 @theme inline {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -226,37 +214,38 @@ button:focus-visible {
 }
 
 .dark {
-  --background: #030510;
-  --foreground: #e0e7ff;
-  --card: #0a0e20;
-  --card-foreground: #e0e7ff;
-  --popover: #0a0e20;
-  --popover-foreground: #e0e7ff;
-  --primary: #00f3ff;
-  --primary-foreground: #001226;
-  --secondary: #1e264d;
-  --secondary-foreground: #e0e7ff;
-  --muted: #1e264d;
-  --muted-foreground: #93a5f5;
-  --accent: #1e264d;
-  --accent-foreground: #e0e7ff;
-  --destructive: #ff003c;
-  --border: #1c244b;
-  --input: #1c244b;
-  --ring: #00f3ff;
-  --chart-1: #00f3ff;
-  --chart-2: #3b82f6;
-  --chart-3: #8b5cf6;
-  --chart-4: #ec4899;
-  --chart-5: #06b6d4;
-  --sidebar: #0a0e20;
-  --sidebar-foreground: #e0e7ff;
-  --sidebar-primary: #00f3ff;
-  --sidebar-primary-foreground: #001226;
-  --sidebar-accent: #1e264d;
-  --sidebar-accent-foreground: #e0e7ff;
-  --sidebar-border: #1c244b;
-  --sidebar-ring: #00f3ff;
+  color-scheme: dark;
+  --background: #0b1014;
+  --foreground: #e6edf0;
+  --card: #11181d;
+  --card-foreground: #e6edf0;
+  --popover: #141c22;
+  --popover-foreground: #e6edf0;
+  --primary: #3fb8c4;
+  --primary-foreground: #04252a;
+  --secondary: #1a2329;
+  --secondary-foreground: #e6edf0;
+  --muted: #1a2329;
+  --muted-foreground: #8fa1ab;
+  --accent: #16282d;
+  --accent-foreground: #c9eef2;
+  --destructive: #f05252;
+  --border: #232d33;
+  --input: #2a353c;
+  --ring: #3fb8c4;
+  --chart-1: #3fb8c4;
+  --chart-2: #2dd4bf;
+  --chart-3: #fbbf24;
+  --chart-4: #818cf8;
+  --chart-5: #f472b6;
+  --sidebar: #0e1418;
+  --sidebar-foreground: #e6edf0;
+  --sidebar-primary: #3fb8c4;
+  --sidebar-primary-foreground: #04252a;
+  --sidebar-accent: #16282d;
+  --sidebar-accent-foreground: #c9eef2;
+  --sidebar-border: #232d33;
+  --sidebar-ring: #3fb8c4;
 }
 /* ---------- leave this exactly as-is ---------- */
 .ui-scrollbar-hidden {
@@ -297,7 +286,7 @@ button:focus-visible {
 /* Dark mode overrides (via .dark on <html> or a parent) */
 .dark .custom-y-scroll,
 .dark .custom-x-scroll {
-  --sb-thumb: #1c244b;
+  --sb-thumb: var(--border);
   --sb-thumb-hover: #2a3670;
   --sb-thumb-active: #3b4b9e;
   --sb-track: transparent;
@@ -383,10 +372,10 @@ button:focus-visible {
   .dark select:-webkit-autofill:hover,
   .dark select:-webkit-autofill:focus {
     /* text color for DARK */
-    -webkit-text-fill-color: #e0e7ff;
+    -webkit-text-fill-color: var(--foreground);
     /* force bg to match your dark input bg */
-    box-shadow: 0 0 0px 1000px #030510 inset;
-    caret-color: #e0e7ff;
+    box-shadow: 0 0 0px 1000px var(--card) inset;
+    caret-color: var(--foreground);
   }
 }
 
@@ -434,4 +423,32 @@ button:focus-visible {
   height: auto;
   border-radius: 4px;
   margin: 0.5rem 0;
+}
+
+/* ---------- Base polish ---------- */
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+::selection {
+  background: color-mix(in oklab, var(--primary) 22%, transparent);
+}
+.dark .custom-y-scroll,
+.dark .custom-x-scroll {
+  --sb-thumb: #2a363d;
+  --sb-thumb-hover: #34424a;
+  --sb-thumb-active: #3f4f58;
+}
+.dark .custom-y-scroll::-webkit-scrollbar-thumb,
+.dark .custom-x-scroll::-webkit-scrollbar-thumb {
+  background: var(--sb-thumb);
+  background-clip: content-box;
+}
+
+/* Horizontal scrollers (e.g. settings menu on phones) without a visible bar */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }

@@ -83,8 +83,8 @@ function ToolbarButton({ onClick, active, title, children }) {
       title={title}
       className={`p-1.5 rounded text-sm transition-colors ${
         active
-          ? "bg-gray-300 dark:bg-gray-600 text-black dark:text-white"
-          : "text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
+          ? "bg-gray-300 text-black dark:text-white"
+          : "text-foreground/80 hover:bg-muted"
       }`}
     >
       {children}
@@ -99,7 +99,6 @@ export default function RichTextField({
   onChange = () => {},
   placeholder = "Write something...",
   disabled = false,
-  maxChars = 20000,
   heightClass = "h-[70vh]",
   className = "",
 }) {
@@ -109,7 +108,9 @@ export default function RichTextField({
 
   const editor = useEditor({
     extensions: [
-      StarterKit,
+      // StarterKit v3 already bundles Link; turn it off so the configured
+      // Link below is the only one (avoids "Duplicate extension names").
+      StarterKit.configure({ link: false }),
       Link.configure({
         openOnClick: false,
         HTMLAttributes: { rel: "noopener noreferrer" },
@@ -157,18 +158,24 @@ export default function RichTextField({
     onChange(md);
   }
 
+  // Count from `value`: the editor does not re-render this component on every
+  // transaction, so counting from editor state stayed stuck at 0.
   const wordCount = useMemo(() => {
-    if (!editor) return 0;
-    const text = editor.getText().replace(/\s+/g, " ").trim();
+    const text = String(value || "")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/[#>*_`~|-]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
     return text ? text.split(" ").length : 0;
-  }, [editor?.state]);
+  }, [value]);
 
   if (!editor) return <div>Loading editor...</div>;
 
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
       {/* Toolbar */}
-      <div className="flex flex-wrap gap-1 p-2 border border-gray-300 dark:border-gray-600 rounded-t-md bg-gray-50 dark:bg-gray-800">
+      <div className="flex flex-wrap gap-1 p-2 border border-border rounded-t-md bg-muted">
         <ToolbarButton
           onClick={() =>
             editor.chain().focus().toggleHeading({ level: 2 }).run()
@@ -232,12 +239,12 @@ export default function RichTextField({
       {/* Editor area */}
       <EditorContent
         editor={editor}
-        className={`${heightClass} overflow-y-auto custom-y-scroll bg-white dark:bg-gray-900 text-black dark:text-white border border-t-0 border-gray-300 dark:border-gray-600 rounded-b-md`}
+        className={`${heightClass} overflow-y-auto custom-y-scroll bg-card text-black dark:text-white border border-t-0 border-border rounded-b-md`}
         style={{ padding: "0.75rem" }}
       />
 
-      <div className="text-xs text-gray-500 dark:text-gray-400">
-        {wordCount}/{maxChars} words
+      <div className="text-xs text-muted-foreground">
+        {wordCount} {wordCount === 1 ? "word" : "words"}
       </div>
 
       <ImagePickerDialog

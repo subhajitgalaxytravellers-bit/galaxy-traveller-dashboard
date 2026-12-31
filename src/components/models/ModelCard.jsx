@@ -35,6 +35,7 @@ export default function ModelCard({
   onClick = () => {},
   className = "",
 }) {
+  // eslint-disable-next-line no-unused-vars
   const created = model?.createdAt
     ? new Date(model.createdAt).toLocaleString()
     : "—";
@@ -61,11 +62,11 @@ export default function ModelCard({
       className={cx(
         // match RoleCard look/feel
         "rounded-xl border border-transparent ring-1 mb-3 ring-black/5 dark:ring-white/10",
-        "bg-white/70 dark:bg-gray-900/60 hover:shadow-sm transition",
+        "bg-white/70 hover:shadow-sm transition",
         // padding to match RoleCard
         "p-3",
         // keep active state accent
-        active && "ring-2 ring-indigo-500/30",
+        active && "ring-2 ring-ring/30",
         className
       )}
     >
@@ -77,7 +78,7 @@ export default function ModelCard({
           className={cx(
             "relative grid place-items-center h-11 w-11 shrink-0 rounded-xl border",
             "bg-gradient-to-br from-gray-50 to-white dark:from-gray-800 dark:to-gray-700",
-            "border-gray-200 dark:border-gray-700",
+            "border-border",
             "shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] dark:shadow-[inset_0_1px_0_rgba(0,0,0,0.2)]"
           )}
         >
@@ -85,7 +86,7 @@ export default function ModelCard({
             className={cx(
               "h-5 w-5 transition-transform duration-200",
               active
-                ? "scale-[1.06] border-indigo-300 text-indigo-700 dark:border-indigo-800 dark:text-indigo-300"
+                ? "scale-[1.06] border-indigo-300 text-primary dark:border-indigo-800 dark:text-indigo-300"
                 : "group-hover:scale-[1.06]"
             )}
           />
@@ -100,10 +101,10 @@ export default function ModelCard({
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <div className="truncate text-sm font-medium text-gray-900 dark:text-gray-100">
+              <div className="truncate text-sm font-medium text-foreground">
                 {model?.name || "Untitled"}
               </div>
-              <div className="truncate text-xs text-gray-500 dark:text-gray-400">
+              <div className="truncate text-xs text-muted-foreground">
                 {model?.key || "—"}
               </div>
             </div>
@@ -114,7 +115,7 @@ export default function ModelCard({
               className={cx(
                 "shrink-0 pl-1.5 pr-2 py-0.5 gap-1 flex items-center",
                 active &&
-                  "border-indigo-300 text-indigo-700 dark:border-indigo-800 dark:text-indigo-300"
+                  "border-indigo-300 text-primary dark:border-indigo-800 dark:text-indigo-300"
               )}
             >
               <span className="text-[11px] leading-none">{type}</span>
@@ -122,7 +123,7 @@ export default function ModelCard({
           </div>
 
           {/* Meta line */}
-          {/* <div className="mt-2 flex items-center gap-2 text-[11px] text-gray-500 dark:text-gray-400">
+          {/* <div className="mt-2 flex items-center gap-2 text-[11px] text-muted-foreground">
             <IconCalendar className="h-3.5 w-3.5 opacity-70" />
             <span className="truncate">Created: {created}</span>
           </div> */}

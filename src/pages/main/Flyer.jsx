@@ -289,9 +289,9 @@ export default function FlyersPage() {
         }
       />
       <div className="p-4 md:p-6">
-        <div className="w-full flex flex-col rounded-2xl border border-transparent ring-1 ring-black/5 dark:ring-white/10 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
+        <div className="w-full flex flex-col rounded-2xl border border-transparent ring-1 ring-black/5 dark:ring-white/10 bg-white/70 backdrop-blur-sm">
           {/* top bar */}
-          <div className="flex items-center gap-3 px-4 py-3 border-b border-black/5 dark:border-white/10">
+          <div className="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-black/5">
             <div className="text-base font-semibold">Flyers</div>
             <div className="ml-auto flex items-center gap-2">
               <div className="relative">
@@ -309,11 +309,11 @@ export default function FlyersPage() {
           {/* Flyers Grid */}
           <div id="flyers-grid" className="flex flex-wrap  p-4  gap-6 mt-4">
             {loading && items.length === 0 ? (
-              <div className="col-span-full text-center text-gray-500">
+              <div className="col-span-full text-center text-muted-foreground">
                 Loading...
               </div>
             ) : items.length === 0 ? (
-              <div className="col-span-full text-center text-gray-500">
+              <div className="col-span-full text-center text-muted-foreground">
                 No flyers found.
               </div>
             ) : (
@@ -340,7 +340,7 @@ export default function FlyersPage() {
           {/* sentinel / loader area */}
           <div className=" flex items-center justify-center">
             {loadingMore ? (
-              <div className="text-sm p-4 text-gray-500">Loading more...</div>
+              <div className="text-sm p-4 text-muted-foreground">Loading more...</div>
             ) : hasMore ? (
               // sentinel element observed by IntersectionObserver
               <div ref={sentinelRef} className="h-2 w-full p-4" />
@@ -348,7 +348,7 @@ export default function FlyersPage() {
           </div>
 
           {error && (
-            <div className="p-4 text-sm text-red-600">
+            <div className="p-4 text-sm text-destructive">
               Error loading flyers.
             </div>
           )}

@@ -24,8 +24,8 @@ const EditTopBar = ({ isNew, saving, save, navigate }) => {
     <div className=" h-[4rem] ">
       {/* Top bar */}
       <div
-        className="sticky top-0 z-30 h-full flex items-center gap-2 px-4 md:px-6 bg-gray-50 dark:bg-gray-900 py-3
-                border-b border-black/5 dark:border-white/10"
+        className="sticky top-0 z-30 h-full flex items-center gap-2 px-4 md:px-6 bg-muted py-3
+                border-b border-black/5"
       >
         <Button
           variant="outline"
@@ -79,7 +79,7 @@ const EditTopBar = ({ isNew, saving, save, navigate }) => {
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                className="text-red-600"
+                className="text-destructive"
                 onClick={() => navigate(`/settings/roles/${id}/edit?delete=1`)}
               >
                 Delete Role

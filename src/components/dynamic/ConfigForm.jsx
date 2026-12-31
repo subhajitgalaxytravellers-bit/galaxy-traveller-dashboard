@@ -58,11 +58,11 @@ export default function ConfigGrid({
 
             return (
               <SortableItem className={`p-0 ${fieldClass}`} key={id} id={id}>
-                <div className='flex items-center justify-between p-3 rounded-xl shadow-sm cursor-move bg-white dark:bg-gray-800 border border-gray-900 dark:border-gray-700 hover:shadow-md transition-all duration-200'>
-                  <span className='text-sm font-medium text-gray-800 dark:text-gray-200'>
+                <div className='flex items-center justify-between p-3 rounded-xl shadow-sm cursor-move bg-card border border-gray-900 hover:shadow-md transition-all duration-200'>
+                  <span className='text-sm font-medium text-foreground'>
                     {field.label || field.key}
                   </span>
-                  <span className='text-gray-400 dark:text-gray-500 text-xs'>
+                  <span className='text-muted-foreground text-xs'>
                     {field.type}
                   </span>
                 </div>

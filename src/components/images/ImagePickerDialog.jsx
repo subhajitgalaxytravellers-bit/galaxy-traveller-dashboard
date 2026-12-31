@@ -16,11 +16,14 @@ import {
   IconUpload,
   IconCheck,
   IconX,
+  IconTrash,
 } from "@tabler/icons-react";
 import CreateFolderDialog from "../dialogs/CreateFolderDialog";
 import AddHereUploader from "../dialogs/AddHereDialog";
+import { ConfirmationDialog } from "../dialogs/ConfirmationDialog";
 import { toast } from "react-toastify";
 import { useCurrentUser } from "@/hooks/use-currentuser";
+import { usePermissions } from "@/hooks/use-permissions";
 import api from "@/lib/api";
 
 // -------- utils --------
@@ -36,10 +39,10 @@ function FolderTile({ name, onOpen }) {
       onClick={onOpen}
       className={clsx(
         "group relative w-full min-w-[7rem] rounded-xl border p-2 flex items-center gap-3 text-left",
-        "bg-white/80 dark:bg-gray-900/60 border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800"
+        "bg-white/80 border-border hover:bg-muted"
       )}
     >
-      <span className="grid place-items-center h-6 w-6 rounded-lg border border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800">
+      <span className="grid place-items-center h-6 w-6 rounded-lg border border-border bg-muted">
         <IconFolders className="h-4 w-4" />
       </span>
       <div className="flex-1 min-w-0">
@@ -51,17 +54,29 @@ function FolderTile({ name, onOpen }) {
   );
 }
 
-function ImageTile({ item, checked, onToggle }) {
+function ImageTile({ item, checked, onToggle, onDelete, deleting }) {
   return (
-    <div className="relative rounded-lg border w-[4.5rem] sm:w-[6.9rem] bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div className="relative rounded-lg border w-[4.5rem] sm:w-[6.9rem] bg-card border-border overflow-hidden">
       <div className="absolute top-2 left-2 z-10">
         <Checkbox checked={checked} onCheckedChange={onToggle} />
       </div>
+      {onDelete && (
+        <button
+          type="button"
+          onClick={onDelete}
+          disabled={deleting}
+          aria-label={`Delete ${getDisplayName(item.name)}`}
+          title="Delete"
+          className="absolute top-1 right-1 z-10 rounded-md bg-black/60 p-1 text-white hover:bg-destructive focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+        >
+          <IconTrash className="h-4 w-4" />
+        </button>
+      )}
       <button type="button" onClick={onToggle} className="block w-full">
         <img
-          src={item.publicUrl}
+          src={item.url || item.publicUrl}
           alt={getDisplayName(item.name)}
-          className="w-full aspect-[4/3] object-contain bg-gray-50 dark:bg-gray-800"
+          className="w-full aspect-[4/3] object-contain bg-muted"
         />
       </button>
       <div className="px-2 py-1 text-[11px] truncate">
@@ -80,6 +95,7 @@ export default function ImagePickerDialog({
   initialSelected = [],
 }) {
   const { data: currentUser } = useCurrentUser();
+  const { can } = usePermissions();
 
   // ----- Root folder logic -----
   const rootPrefix =
@@ -98,6 +114,8 @@ export default function ImagePickerDialog({
 
   const [selected, setSelected] = useState(() => new Set(initialSelected));
   const [selectedThumbs, setSelectedThumbs] = useState([]);
+  const [pendingDelete, setPendingDelete] = useState(null); // image awaiting confirmation
+  const [deletingName, setDeletingName] = useState(null);
 
   // -------- Debounce search --------
   useEffect(() => {
@@ -220,6 +238,21 @@ export default function ImagePickerDialog({
     });
   }
 
+  async function deleteImage(img) {
+    try {
+      setDeletingName(img.name);
+      await api().delete("/api/images", { data: { path: img.name } });
+      setItems((prev) => prev.filter((i) => i.name !== img.name));
+      remove(img.publicUrl);
+      toast.success("Image deleted");
+    } catch (e) {
+      console.error("[delete image]", e);
+      toast.error(e?.message || "Failed to delete image");
+    } finally {
+      setDeletingName(null);
+    }
+  }
+
   async function handleConfirm() {
     const vals = Array.from(selected);
     if (!vals.length) return;
@@ -235,14 +268,14 @@ export default function ImagePickerDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[96vw] p-0  w-[1110px] max-h-[90vh] h-full flex flex-col overflow-hidden border border-gray-200 dark:border-gray-700">
+      <DialogContent className="max-w-[96vw] p-0  w-[1110px] max-h-[90vh] h-full flex flex-col overflow-hidden border border-border">
         {/* Header */}
-        <DialogHeader className="flex flex-row justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700">
+        <DialogHeader className="flex flex-row justify-between pl-4 pr-12 py-3 border-b border-border">
           <DialogTitle className="flex items-center gap-2 text-lg font-semibold">
             <button
               type="button"
               onClick={goBack}
-              className="text-gray-600 hover:text-gray-900 dark:text-gray-300"
+              className="text-foreground/80 hover:text-foreground"
             >
               <IconChevronLeft />
             </button>
@@ -250,7 +283,7 @@ export default function ImagePickerDialog({
           </DialogTitle>
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
-              <IconSearch className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <IconSearch className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -274,7 +307,7 @@ export default function ImagePickerDialog({
         {/* Toolbar */}
         <div className="px-4 py-3 flex flex-col gap-3 shrink-0">
           {selected.size > 0 && (
-            <div className="max-w-full overflow-x-auto pb-2 custom-x-scroll">
+            <div className="max-w-full overflow-x-auto pt-1.5 pr-1.5 pb-2 custom-x-scroll">
               <div className="flex items-center gap-2 w-max">
                 {selectedThumbs.map((t) => (
                   <div key={t.url} className="relative w-12 h-12 flex-shrink-0">
@@ -327,6 +360,12 @@ export default function ImagePickerDialog({
                   item={img}
                   checked={selected.has(img.publicUrl)}
                   onToggle={() => toggle(img.publicUrl)}
+                  onDelete={
+                    can("images", "delete")
+                      ? () => setPendingDelete(img)
+                      : undefined
+                  }
+                  deleting={deletingName !== null}
                 />
               ))}
           </div>
@@ -343,7 +382,7 @@ export default function ImagePickerDialog({
         </div>
 
         {/* Footer */}
-        <DialogFooter className="px-4 py-3 border-t border-gray-200 dark:border-gray-700 flex justify-between shrink-0">
+        <DialogFooter className="px-4 py-3 border-t border-border flex justify-between shrink-0">
           <Button
             type="button"
             variant="ghost"
@@ -360,6 +399,17 @@ export default function ImagePickerDialog({
             Use
           </Button>
         </DialogFooter>
+
+        <ConfirmationDialog
+          open={pendingDelete !== null}
+          onOpenChange={(o) => !o && setPendingDelete(null)}
+          title="Delete this image?"
+          description={`This will permanently remove "${getDisplayName(
+            pendingDelete?.name
+          )}". Any page already using it will show a broken image.`}
+          confirmText="Delete"
+          onConfirm={() => deleteImage(pendingDelete)}
+        />
       </DialogContent>
     </Dialog>
   );
@@ -379,7 +429,7 @@ export function ImageField({ value, onChange }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="w-full min-h-[42px] rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 flex items-center gap-2"
+        className="w-full min-h-[42px] rounded-md border border-border px-3 py-2 flex items-center gap-2"
       >
         {value ? (
           <>
@@ -388,12 +438,12 @@ export function ImageField({ value, onChange }) {
               alt=""
               className="h-10 w-10 object-cover rounded"
             />
-            <span className="text-sm text-gray-700 dark:text-gray-300 truncate">
+            <span className="text-sm text-foreground/80 truncate">
               {value.split("/").pop()}
             </span>
           </>
         ) : (
-          <span className="text-gray-500">Select image…</span>
+          <span className="text-muted-foreground">Select image…</span>
         )}
       </button>
 
@@ -415,7 +465,6 @@ export function ImageField({ value, onChange }) {
         multiple={false}
         initialPath=""
         onConfirm={(vals) => {
-          console.log(vals[0]);
           onChange(vals[0]);
         }}
       />

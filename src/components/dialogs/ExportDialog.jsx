@@ -36,9 +36,9 @@ const MODELS = [
   "testimonial",
 ];
 
-export default function ExportDialog({ openDialog, setOpenDialog }) {
-  const [modelKey, setModelKey] = useState("");
-  const [allModels, setAllModels] = useState(true);
+export default function ExportDialog({ openDialog, setOpenDialog, defaultModel = "" }) {
+  const [modelKey, setModelKey] = useState(defaultModel);
+  const [allModels, setAllModels] = useState(!defaultModel);
   const [exporting, setExporting] = useState(false);
   const [progress, setProgress] = useState(0);
 
@@ -88,7 +88,7 @@ export default function ExportDialog({ openDialog, setOpenDialog }) {
 
   return (
     <Dialog open={openDialog} onOpenChange={setOpenDialog}>
-      <DialogContent className="sm:max-w-lg w-full  border border-gray-300 dark:border-gray-700 rounded-xl p-6 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none">
+      <DialogContent className="sm:max-w-lg w-full  border border-border rounded-xl p-6 bg-card text-foreground focus:outline-none">
         <DialogHeader>
           <DialogTitle>Export Data</DialogTitle>
           <DialogDescription>
@@ -137,7 +137,7 @@ export default function ExportDialog({ openDialog, setOpenDialog }) {
         )}
 
         {exporting && (
-          <div className="mt-4 w-full bg-slate-200 dark:bg-slate-700 rounded-full h-4 overflow-hidden">
+          <div className="mt-4 w-full bg-muted rounded-full h-4 overflow-hidden">
             <div
               className="h-4 bg-blue-500 dark:bg-blue-400 transition-all duration-300"
               style={{ width: `${progress}%` }}

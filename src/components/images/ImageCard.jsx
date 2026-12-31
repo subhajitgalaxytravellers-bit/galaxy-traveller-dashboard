@@ -34,8 +34,8 @@ export default function ImageCard({
       className={[
         "w-full max-w-[9rem] select-none rounded-lg border shadow-sm",
         // theme surfaces
-        "bg-white border-gray-200 text-gray-900",
-        "dark:bg-gray-900 dark:border-gray-700 dark:text-gray-100",
+        "bg-card border-border text-foreground",
+        "",
         className,
       ].join(" ")}
       title={fileName}
@@ -46,7 +46,7 @@ export default function ImageCard({
           src={imageUrl}
           alt={fileName}
           loading="lazy"
-          className="block w-full aspect-[4/3] object-contain bg-gray-50 dark:bg-gray-800"
+          className="block w-full aspect-[4/3] object-contain bg-muted"
         />
         {/* Hover overlay (desktop only) */}
         <div

@@ -1,7 +1,7 @@
 // components/PermButton.jsx
 import React from "react";
 import { Button } from "../ui/button";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { usePermissions } from "@/hooks/use-permissions";
 
 export default function PermButton({

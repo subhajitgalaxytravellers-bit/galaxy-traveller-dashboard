@@ -3,7 +3,6 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import api from "@/lib/api"; // axios factory
 import DynamicForm from "./DynamicForm";
-import { toast } from "react-toastify";
 import uiSchemas from "@/data/uischema";
 import { useCurrentUser } from "@/hooks/use-currentuser";
 
@@ -14,6 +13,7 @@ export default function ContentFormPage() {
   const [schema, setSchema] = useState(null);
   const [initialValues, setInitialValues] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
 
   const { data: currentUser, isLoading: meLoading } = useCurrentUser();
 
@@ -39,7 +39,6 @@ export default function ContentFormPage() {
     } else {
       checkModel = true;
     }
-    console.log(`modelKey: ${modelKey}, ${checkModel}`);
     if (
       (currentUser?.roleName || "").toLowerCase() === "creator" ||
       checkModel
@@ -50,7 +49,7 @@ export default function ContentFormPage() {
     }
 
     return s;
-  }, [currentUser?.roleName]);
+  }, [currentUser?.roleName, modelKey]);
 
   const ALWAYS_INCLUDE = React.useMemo(
     () =>
@@ -124,8 +123,14 @@ export default function ContentFormPage() {
           setInitialValues(filteredValues);
         }
       } catch (err) {
-        toast.error("Failed to load model or record");
-        console.log("load failed", err);
+        if (mounted) {
+          setLoadError(
+            err?.response?.status === 404
+              ? "This record does not exist or was deleted."
+              : "Could not load this record. Please try again."
+          );
+        }
+        console.error("load failed", err);
       } finally {
         if (mounted) setLoading(false);
       }
@@ -144,11 +149,26 @@ export default function ContentFormPage() {
 
     const newId = doc?._id || id;
     if (!id && newId) {
-      navigate(`/${modelKey}`, { replace: true });
+      navigate(`/content/${modelKey}`, { replace: true });
     }
   };
 
   if (loading) return <div>Loading...</div>;
+  if (loadError)
+    return (
+      <div className="p-6">
+        <div className="rounded-md border border-red-300 bg-red-50 p-4 text-destructive dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-200">
+          <p>{loadError}</p>
+          <button
+            type="button"
+            className="mt-3 underline"
+            onClick={() => navigate(`/content/${modelKey}`)}
+          >
+            Back to list
+          </button>
+        </div>
+      </div>
+    );
   if (!schema) return <div>No schema found</div>;
   const endpoint = id
     ? `/api/${modelKey}/moderation/${id}`

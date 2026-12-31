@@ -20,7 +20,7 @@ export default function FieldCard({
   return (
     <div
       className="group relative rounded-xl border border-transparent ring-1 ring-black/5 dark:ring-white/10
-           bg-white/70 dark:bg-gray-900/60 p-3 hover:shadow-sm transition
+           bg-white/70 p-3 hover:shadow-sm transition
            backdrop-blur supports-[backdrop-filter]:bg-white/60 dark:supports-[backdrop-filter]:bg-gray-900/60"
     >
       {/* Click area */}
@@ -30,7 +30,7 @@ export default function FieldCard({
             <div className="text-sm font-medium truncate">
               {field.label || field.key || "Untitled field"}
             </div>
-            <div className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+            <div className="text-[11px] text-muted-foreground truncate">
               {field.key || "no-key"}
             </div>
           </div>
@@ -38,14 +38,14 @@ export default function FieldCard({
           <span className="ml-3 shrink-0 inline-flex items-center gap-2">
             <span
               className="text-[11px] px-2 py-0.5 rounded-full border
-                             border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/60"
+                             border-border bg-muted"
             >
               {field.type}
             </span>
             {!editable && (
               <span
                 className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full
-                           border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/60"
+                           border border-border bg-muted"
                 title="Read-only (enable Config to edit)"
               >
                 <Pencil className="h-3.5 w-3.5 opacity-70" />
@@ -57,8 +57,8 @@ export default function FieldCard({
               className={`inline-flex items-center justify-center h-5 w-5 rounded-full border
                          ${
                            field.required
-                             ? "border-red-500 text-red-700"
-                             : "border-zinc-300 dark:border-zinc-700 text-zinc-400"
+                             ? "border-red-500 text-destructive"
+                             : "border-border text-muted-foreground"
                          }`}
             >
               {field.required ? (
@@ -90,7 +90,7 @@ export default function FieldCard({
           <IconBtn label="Delete" onClick={onRemove} tone="danger">
             <Trash2 className="h-4 w-4" />
           </IconBtn>
-          <div className="ml-auto text-[11px] text-zinc-400">#{index + 1}</div>
+          <div className="ml-auto text-[11px] text-muted-foreground">#{index + 1}</div>
         </div>
       )}
     </div>
@@ -110,11 +110,11 @@ function IconBtn({ children, label, onClick, disabled, tone = "default" }) {
       disabled={disabled}
       className={[
         "p-1.5 rounded-md border transition",
-        "bg-white/70 dark:bg-zinc-900/50",
-        "border-zinc-200 dark:border-zinc-800",
-        "hover:bg-zinc-50 dark:hover:bg-zinc-800",
+        "bg-white/70",
+        "border-border",
+        "hover:bg-muted",
         "disabled:opacity-40 disabled:cursor-not-allowed",
-        tone === "danger" ? "hover:border-red-500 hover:text-red-600" : "",
+        tone === "danger" ? "hover:border-red-500 hover:text-destructive" : "",
       ].join(" ")}
     >
       {children}

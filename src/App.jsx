@@ -1,5 +1,7 @@
 // App.jsx (refactored)
+import { useEffect, useReducer } from "react";
 import { Routes, Route, Navigate, Outlet, useLocation } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import MainLayout from "./layout/main";
 import Dashboard from "./pages/main/Dashboard";
 import NotFound from "./pages/NotFound";
@@ -25,6 +27,21 @@ import CouponsPage from "./pages/main/Coupons";
 function RequireAuth() {
   const token = getToken();
   const location = useLocation();
+  const queryClient = useQueryClient();
+  const [, rerender] = useReducer((x) => x + 1, 0);
+
+  // api.js clears the token on 401 / expiry → drop cached user data and
+  // re-render so the check below redirects to /auth.
+  // Deferred because clearAuth() can also fire during a render.
+  useEffect(() => {
+    const onCleared = () =>
+      setTimeout(() => {
+        queryClient.clear();
+        rerender();
+      }, 0);
+    window.addEventListener("auth:cleared", onCleared);
+    return () => window.removeEventListener("auth:cleared", onCleared);
+  }, [queryClient]);
 
   // no token or expired → purge + go to /auth
   if (!token || isTokenExpired(token)) {

@@ -22,8 +22,6 @@ export default function ModelCreateDialog({
   serverError = null,
   serverSuccess = false,
 }) {
-  if (!open) return null;
-
   const form = useForm({
     resolver: zodResolver(schema),
     defaultValues: { title: "", type: defaultType },
@@ -37,6 +35,10 @@ export default function ModelCreateDialog({
     () => collectionNameFromKey(keyFromTitle, watchType),
     [keyFromTitle, watchType]
   );
+
+  // early return must come after all hooks (rules-of-hooks)
+  if (!open) return null;
+
   const handleSubmit = async (values) => {
     const key = slugify(values.title);
 
@@ -66,7 +68,7 @@ export default function ModelCreateDialog({
   const FieldError = ({ name }) => {
     const err = form.formState.errors?.[name];
     if (!err) return null;
-    return <p className="text-sm text-red-600 mt-1">{err.message}</p>;
+    return <p className="text-sm text-destructive mt-1">{err.message}</p>;
   };
 
   return (
@@ -76,11 +78,11 @@ export default function ModelCreateDialog({
         onClick={isSubmitting ? undefined : onClose}
       />
       <div className="absolute inset-x-0 top-20 mx-auto w-[95%] max-w-lg">
-        <div className="rounded-lg border bg-white dark:bg-zinc-900 shadow-xl">
+        <div className="rounded-lg border bg-card shadow-xl">
           <div className="flex items-center justify-between p-3 border-b">
             <div className="font-semibold">Create Model</div>
             <button
-              className="p-2 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              className="p-2 rounded hover:bg-muted"
               onClick={onClose}
               disabled={isSubmitting}
             >
@@ -124,7 +126,7 @@ export default function ModelCreateDialog({
                 <label className="block text-sm mb-1">
                   Collection Name (auto)
                 </label>
-                <div className="text-xs font-mono bg-zinc-50 dark:bg-zinc-900 border rounded px-2 py-1">
+                <div className="text-xs font-mono bg-muted border rounded px-2 py-1">
                   {colName || "—"}
                 </div>
                 <p className="text-[11px] opacity-60 mt-1">
@@ -141,7 +143,7 @@ export default function ModelCreateDialog({
 
               {/* Server error/success from parent */}
               {serverError && (
-                <div className="text-sm text-red-600">{serverError}</div>
+                <div className="text-sm text-destructive">{serverError}</div>
               )}
               {serverSuccess && (
                 <div className="flex items-center gap-2 text-sm text-green-700">
@@ -155,7 +157,7 @@ export default function ModelCreateDialog({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-md border px-4 py-2 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800"
+                className="rounded-md border px-4 py-2 text-sm hover:bg-muted"
                 disabled={isSubmitting}
               >
                 Cancel
@@ -163,7 +165,7 @@ export default function ModelCreateDialog({
               <button
                 type="submit"
                 disabled={!form.formState.isValid || isSubmitting}
-                className="rounded-md border px-4 py-2 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800"
+                className="rounded-md border px-4 py-2 text-sm hover:bg-muted"
               >
                 {isSubmitting ? "Saving…" : "Save"}
               </button>

@@ -46,7 +46,7 @@ function prettyStatus(s) {
     return (
       <Badge
         variant="destructive"
-        className={" text-white bg-red-600 border-0 rounded-sm"}
+        className={" text-white bg-destructive border-0 rounded-sm"}
       >
         Rejected
       </Badge>
@@ -178,7 +178,7 @@ export default function CreatorRequestCard({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="gap-1.5 border border-gray-200 dark:border-gray-700"
+                  className="gap-1.5 border border-border"
                 >
                   <MoreHorizontal className="h-4 w-4" /> Actions
                 </Button>
@@ -194,7 +194,7 @@ export default function CreatorRequestCard({
                 <DropdownMenuSeparator />
                 {canDelete && (
                   <DropdownMenuItem
-                    className="text-red-600 focus:text-red-600"
+                    className="text-destructive focus:text-destructive"
                     onClick={() => setConfirmOpen(true)}
                   >
                     <Trash2 className="mr-2 h-4 w-4" /> Delete…

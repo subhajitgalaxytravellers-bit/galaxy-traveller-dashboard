@@ -65,7 +65,7 @@ export const PrimitiveArrayField = ({
           <div className="flex-1">{renderItemInput(v, i)}</div>
           <Button
             type="button"
-            className="rounded- border border-gray-200 dark:border-gray-900   
+            className="rounded- border border-border   
             font-medium
              px-2 py-1 text-xs"
             onClick={() => remove(i)}
@@ -77,7 +77,7 @@ export const PrimitiveArrayField = ({
       <Button
         type="button"
         variant="outline"
-        className="w-full rounded-md border font-normal border-dashed border-gray-200 dark:border-gray-900 px-3 py-2 text-sm"
+        className="w-full rounded-md border font-normal border-dashed border-border px-3 py-2 text-sm"
         onClick={add}
       >
         + Add item

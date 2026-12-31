@@ -13,6 +13,7 @@ const uid = () =>
   `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 const toEditor = (arr = []) =>
   arr.map((f) => ({ _uid: f._uid ?? uid(), ...f }));
+// eslint-disable-next-line no-unused-vars
 const fromEditor = (arr = []) => arr.map(({ _uid, ...rest }) => rest);
 
 // Vite-only environment helper
@@ -127,7 +128,7 @@ export default function TemplateBuilder({
       className={cx(
         // match RoleCard look/feel
         "rounded-xl border border-transparent ring-1 ring-black/5 dark:ring-white/10",
-        "bg-white/70 dark:bg-gray-900/60 hover:shadow-sm transition",
+        "bg-white/70 hover:shadow-sm transition",
         "flex min-w-0 flex-1 md:w-2/3 max-h-[calc(100vh-7rem)] flex-col",
         // padding to match RoleCard
         "p-3"
@@ -145,7 +146,7 @@ export default function TemplateBuilder({
                     <button
                       type="button"
                       onClick={() => setEditMode(true)}
-                      className="rounded-md border px-3 py-2 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800"
+                      className="rounded-md border px-3 py-2 text-sm hover:bg-muted"
                     >
                       Config
                     </button>
@@ -155,7 +156,7 @@ export default function TemplateBuilder({
                       <button
                         type="button"
                         onClick={addField}
-                        className="rounded-md border px-3 py-2 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800"
+                        className="rounded-md border px-3 py-2 text-sm hover:bg-muted"
                       >
                         Add field
                       </button>
@@ -163,7 +164,7 @@ export default function TemplateBuilder({
                         type="button"
                         onClick={handleSaveClick}
                         disabled={saving}
-                        className="rounded-md border px-3 py-2 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 disabled:opacity-50"
+                        className="rounded-md border px-3 py-2 text-sm hover:bg-muted disabled:opacity-50"
                       >
                         {saving ? "Publishing…" : "Publish"}
                       </button>
@@ -220,7 +221,7 @@ export default function TemplateBuilder({
 
                   {/* server messages */}
                   {serverError && (
-                    <div className="text-sm text-red-600">{serverError}</div>
+                    <div className="text-sm text-destructive">{serverError}</div>
                   )}
                   {serverSuccess && (
                     <div className="text-sm text-green-600">Model updated.</div>
@@ -238,7 +239,7 @@ export default function TemplateBuilder({
                 <CheckCircle2 className="h-4 w-4" />
                 Generated fields JSON (what we will send)
               </div>
-              <pre className="text-xs bg-zinc-50 dark:bg-zinc-900 rounded p-2 overflow-auto">
+              <pre className="text-xs bg-muted rounded p-2 overflow-auto">
                 {preview}
               </pre>
             </ScrollArea>

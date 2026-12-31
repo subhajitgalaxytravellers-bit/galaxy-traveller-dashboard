@@ -48,16 +48,16 @@ export default function TextField({
         className={`w-full px-3 py-2 rounded-lg border transition-colors 
           ${
             isValid
-              ? "border-gray-300 dark:border-gray-700"
+              ? "border-border"
               : "border-red-500 dark:border-red-500"
           }
-          bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200 focus:outline-none`}
+          bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-ring/15`}
         onFocus={handleFocus} // Set focus state on focus
         onBlur={handleBlur} // Set focus state on blur
       />
       {/* Show error message below the input */}
       {!isValid && hasFocus && (
-        <p className="text-red-500 text-xs mt-1">{error}</p>
+        <p className="text-destructive text-xs mt-1">{error}</p>
       )}
     </div>
   );

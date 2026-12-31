@@ -15,25 +15,25 @@ export function NavUser({ user }) {
     : "?";
 
   return (
-    <div className="flex items-center gap-4 p-5 h-16 justify-evenly border-t border-gray-200 dark:border-gray-700">
+    <div className="flex items-center justify-between gap-3 border-t border-sidebar-border px-4 py-3">
       {/* Avatar + user info */}
-      <div className="flex items-center gap-4">
-        <Avatar className="w-11 h-11 ring-2 rounded-md ring-gray-200 dark:ring-gray-700">
+      <div className="flex min-w-0 items-center gap-3">
+        <Avatar className="h-9 w-9 rounded-full ring-1 ring-border">
           <AvatarImage
-            className="w-11 h-11 rounded-md"
+            className="h-9 w-9 rounded-full object-cover"
             src={user.profileImg}
             alt={user.name}
           />
-          <AvatarFallback className="bg-gray-100 dark:bg-gray-800 rounded-md text-gray-700 dark:text-gray-300 font-medium">
+          <AvatarFallback className="rounded-full bg-primary/10 text-xs font-semibold text-primary">
             {initials}
           </AvatarFallback>
         </Avatar>
 
-        <div className="flex flex-col max-w-[125px]">
-          <span className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+        <div className="flex min-w-0 flex-col">
+          <span className="text-sm font-medium text-foreground truncate">
             {user.name}
           </span>
-          <span className="text-xs text-gray-500 dark:text-gray-400 truncate">
+          <span className="text-xs text-muted-foreground truncate">
             {user.email}
           </span>
         </div>

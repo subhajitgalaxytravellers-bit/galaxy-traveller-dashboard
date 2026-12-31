@@ -69,7 +69,6 @@ export default function FlyerFormDialog({ open, onClose, flyerId, onSaved }) {
   // -------- UPDATE FIELD --------
   const updateField = (key, value) => {
     // Hard reset the opposite relation when switching type
-    console.log(key, value);
     if (key === "type") {
       setForm((prev) => ({
         ...prev,
@@ -118,7 +117,6 @@ export default function FlyerFormDialog({ open, onClose, flyerId, onSaved }) {
     if (!id) return null;
     try {
       const res = await api().get(`/api/${type}/${id}`);
-      console.log(res.data);
       return res.data;
     } catch {
       return null;
@@ -130,7 +128,6 @@ export default function FlyerFormDialog({ open, onClose, flyerId, onSaved }) {
       const res = await api().get(`/api/${type}`, {
         params: { q, limit: 20 },
       });
-      console.log(res.data);
       return res.data.data.items || [];
     } catch {
       return [];
@@ -172,7 +169,7 @@ export default function FlyerFormDialog({ open, onClose, flyerId, onSaved }) {
 
   return (
     <Dialog open={open} className="border-0" onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl max-h-[90vh] border-gray-300 dark:border-gray-700 overflow-y-auto">
+      <DialogContent className="max-w-3xl max-h-[90vh] border-border overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {flyerId === "new" ? "Create Flyer" : "Edit Flyer"}
@@ -235,7 +232,6 @@ export default function FlyerFormDialog({ open, onClose, flyerId, onSaved }) {
                 label="Destination"
                 value={form.destination} // ID only
                 onChange={(field, v) => {
-                  console.log(field, v);
                   updateField("destination", v);
                 }}
                 nameKey="title"

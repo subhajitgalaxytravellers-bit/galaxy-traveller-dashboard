@@ -25,9 +25,9 @@ export default function FlyerCard({ flyer, onEdit, onDelete, onDuplicate }) {
   const isPublished = flyer?.status === "published" || flyer?.status === true;
 
   return (
-    <div className="relative group max-w-[12rem] rounded-lg overflow-hidden shadow-md bg-white dark:bg-gray-800">
+    <div className="relative group max-w-[12rem] rounded-lg overflow-hidden shadow-md bg-card">
       {/* Image */}
-      <div className="w-full h-56 bg-gray-100">
+      <div className="w-full h-56 bg-muted">
         <img
           src={img}
           alt={flyer?.title || "Flyer"}
@@ -38,7 +38,7 @@ export default function FlyerCard({ flyer, onEdit, onDelete, onDuplicate }) {
       {/* Status Dot */}
       <div
         className={`w-2 h-2 rounded-full absolute top-2 left-2 ${
-          isPublished ? "bg-green-500" : "bg-red-500"
+          isPublished ? "bg-green-500" : "bg-destructive"
         }`}
       />
 
@@ -54,7 +54,7 @@ export default function FlyerCard({ flyer, onEdit, onDelete, onDuplicate }) {
                 }}
                 type="button"
                 aria-label="Open menu"
-                className="p-2 rounded-full bg-white/90 dark:bg-gray-900/40 shadow hover:bg-gray-100 dark:hover:bg-gray-800"
+                className="p-2 rounded-full bg-white/90 shadow hover:bg-muted"
               >
                 <MoreVertical size={16} />
               </button>
@@ -62,7 +62,7 @@ export default function FlyerCard({ flyer, onEdit, onDelete, onDuplicate }) {
 
             <DropdownMenuContent
               align="end"
-              className="min-w-[160px] border border-gray-200 dark:border-gray-700"
+              className="min-w-[160px] border border-border"
             >
               {canEdit && (
                 <DropdownMenuItem
@@ -99,7 +99,7 @@ export default function FlyerCard({ flyer, onEdit, onDelete, onDuplicate }) {
                     e.stopPropagation();
                     onDelete?.(flyer._id);
                   }}
-                  className="flex items-center gap-2 text-red-600 focus:text-red-600"
+                  className="flex items-center gap-2 text-destructive focus:text-destructive"
                 >
                   <Trash2 className="h-4 w-4" />
                   <span>Delete</span>

@@ -20,6 +20,9 @@ import {
   RefreshCw,
   ArrowUpRight,
   ExternalLink,
+  CalendarCheck,
+  Clock,
+  Inbox,
 } from "lucide-react";
 import {
   BarChart as RBarChart,
@@ -33,12 +36,31 @@ import {
 } from "recharts";
 import { useTheme } from "@/hooks/use-theme";
 import CountCard from "@/components/dashboard/CountCard";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useCurrentUser } from "@/hooks/use-currentuser";
 
 // --- Config: add/remove models here ---
 const MODEL_CARDS = [
+  {
+    key: "booking",
+    label: "Bookings",
+    icon: CalendarCheck,
+    endpoint: "/api/count/booking",
+  },
+  {
+    key: "pendingBookings",
+    label: "Pending bookings",
+    icon: Clock,
+    endpoint: "/api/count/booking",
+    filter: { status: "pending" },
+  },
+  {
+    key: "enquiries",
+    label: "Enquiries",
+    icon: Inbox,
+    endpoint: "/api/count/enquiries",
+  },
   {
     key: "blog",
     label: "Blogs",
@@ -187,7 +209,7 @@ const useDashboardData = () => {
           if ((m.key === `enquiries` || m.key == `testimonial`) && isCreator) {
             filter = { tourCreatedBy: currentuser._id };
           }
-          const count = await fetchCount(m.endpoint, filter);
+          const count = await fetchCount(m.endpoint, { ...(m.filter || {}), ...filter });
 
           return {
             key: m.key,
@@ -242,10 +264,10 @@ function BarChartCard({ data }) {
   const gradId = React.useId();
 
   return (
-    <Card className="min-w-0 border-none bg-white dark:bg-gray-900 shadow-md">
+    <Card className="min-w-0 rounded-xl border border-border bg-card shadow-xs">
       <CardHeader className="pb-3">
         <CardTitle className="text-base flex items-center gap-2 text-foreground">
-          <span className="inline-block h-2 w-2 rounded-full bg-gradient-to-b from-indigo-500 to-purple-500" />
+          <span className="inline-block h-2 w-2 rounded-full bg-primary" />
           Content Overview
         </CardTitle>
       </CardHeader>
@@ -332,14 +354,13 @@ function BarChartCard({ data }) {
             <Bar
               dataKey="value"
               fill={`url(#${gradId})`}
-              radius={[8, 8, 0, 0]}
-              maxBarSize={42}
-              style={{ filter: `url(#${gradId}-shadow)` }}
+              radius={[6, 6, 0, 0]}
+              maxBarSize={36}
               animationDuration={450}
               activeBar={
                 <Rectangle
                   fill={`url(#${gradId}-hover)`}
-                  radius={[8, 8, 0, 0]}
+                  radius={[6, 6, 0, 0]}
                   stroke="transparent"
                 />
               }
@@ -354,13 +375,13 @@ function BarChartCard({ data }) {
 function LeadsCard({ items }) {
   const navigate = useNavigate();
   return (
-    <Card className="min-w-0 border-none bg-white dark:bg-gray-900 shadow-md">
+    <Card className="min-w-0 rounded-xl border border-border bg-card shadow-xs">
       <CardHeader>
         <CardTitle className="text-base">Recent Leads</CardTitle>
       </CardHeader>
       <CardContent>
         {items?.length ? (
-          <ul className="divide-y divide-gray-100 dark:divide-gray-900">
+          <ul className="divide-y divide-border">
             {items.map((l, i) => (
               <li
                 onClick={() => {
@@ -400,9 +421,9 @@ function LeadsCard({ items }) {
 function QuickActions({ isCreator = false }) {
   const modelsToShow = isCreator
     ? ["blog", "tour", "enquiries", "testimonial"] // Include Testimonial for creators
-    : ["blog", "destinations", "experiences", "tour"]; // Default models for non-creators
+    : ["blog", "destinations", "tour", "categories"]; // Default models for non-creators
   return (
-    <Card className="min-w-0 border-none bg-white dark:bg-gray-900 shadow-md">
+    <Card className="min-w-0 rounded-xl border border-border bg-card shadow-xs">
       <CardHeader>
         <CardTitle className="text-base">Quick Actions</CardTitle>
       </CardHeader>
@@ -414,14 +435,21 @@ function QuickActions({ isCreator = false }) {
             variant="outline"
             className="justify-start"
           >
-            <a href={`/content/${m.key}/create`}>
+            <Link to={`/content/${m.key}/create`}>
               <ExternalLink className="mr-2 h-4 w-4" /> New {m.label}
-            </a>
+            </Link>
           </Button>
         ))}
       </CardContent>
     </Card>
   );
+}
+
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
+  return "Good evening";
 }
 
 function formatDate(d) {
@@ -442,7 +470,6 @@ export default function Dashboard() {
     counts,
     loading,
     chartData,
-    totalItems,
     leads,
     refresh,
     filteredModelCards,
@@ -467,18 +494,29 @@ export default function Dashboard() {
 
         {/* Scrollable content */}
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-y-scroll">
-          <div className="mx-auto max-w-screen-2xl px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6">
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-2">
-                <Badge className="text-xs">Total Items: {totalItems}</Badge>
-                <Badge variant="secondary" className="text-xs">
-                  Models: {filteredModelCards.length}
-                </Badge>
+          <div className="mx-auto max-w-screen-2xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+                  {greeting()}
+                  {currentuser?.name ? `, ${String(currentuser.name).split(" ")[0]}` : ""}
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Here's what's happening across Galaxy Travellers today.
+                </p>
               </div>
+              <p className="text-sm text-muted-foreground">
+                {new Date().toLocaleDateString(undefined, {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
+              </p>
             </div>
 
             {/* Stats grid */}
-            <div className="grid gap-4 sm:gap-6 [grid-template-columns:repeat(auto-fit,minmax(250px,1fr))]">
+            <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(220px,1fr))]">
               {filteredModelCards.map((m) => (
                 <CountCard
                   key={m.key}
@@ -493,7 +531,7 @@ export default function Dashboard() {
 
             <Tabs
               defaultValue="overview"
-              className="space-y-4 py-6 sm:space-y-6"
+              className="space-y-4 pt-2"
             >
               <TabsList>
                 <TabsTrigger value="overview">Overview</TabsTrigger>
@@ -508,49 +546,24 @@ export default function Dashboard() {
                     <BarChartCard data={chartData} />
                   </div>
                   <div className="min-w-0">
-                    <Card className="border-none bg-white dark:bg-gray-900 shadow-md">
-                      <CardHeader>
+                    <Card className="rounded-xl border border-border bg-card shadow-xs">
+                      <CardHeader className="pb-3">
                         <CardTitle className="text-base">At a glance</CardTitle>
                       </CardHeader>
-                      <CardContent className="space-y-3 text-sm text-muted-foreground">
-                        <div className="flex items-center justify-between">
-                          <span>Blogs</span>
-                          <span>{counts.blog ?? 0}</span>
-                        </div>
-                        {!isCreator && (
-                          <div className="flex items-center justify-between">
-                            <span>Destinations</span>
-                            <span>{counts.destinations ?? 0}</span>
-                          </div>
-                        )}
-                        {!isCreator && (
-                          <div className="flex items-center justify-between">
-                            <span>Experiences</span>
-                            <span>{counts.experiences ?? 0}</span>
-                          </div>
-                        )}
-                        <div className="flex items-center justify-between">
-                          <span>Tours</span>
-                          <span>{counts.tour ?? 0}</span>
-                        </div>
-                        <Separator />
-                        <div className="flex items-center justify-between">
-                          <span>Testimonials</span>
-                          <span>{counts.testimonial ?? 0}</span>
-                        </div>
-
-                        {!isCreator && (
-                          <div className="flex items-center justify-between">
-                            <span>Categories</span>
-                            <span>{counts.categories ?? 0}</span>
-                          </div>
-                        )}
-                        {!isCreator && (
-                          <div className="flex items-center justify-between">
-                            <span>Users</span>
-                            <span>{counts.users ?? 0}</span>
-                          </div>
-                        )}
+                      <CardContent className="pt-0">
+                        <ul className="divide-y divide-border text-sm">
+                          {filteredModelCards.map((m) => (
+                            <li key={m.key} className="flex items-center justify-between py-2.5">
+                              <span className="flex items-center gap-2.5 text-muted-foreground">
+                                {m.icon ? <m.icon className="h-4 w-4" /> : null}
+                                {m.label}
+                              </span>
+                              <span className="font-semibold tabular-nums text-foreground">
+                                {loading ? "—" : counts[m.key] ?? 0}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
                       </CardContent>
                     </Card>
                   </div>
@@ -580,16 +593,16 @@ function useChartTokens() {
 
   return {
     // bars
-    primaryFrom: isDark ? "#818cf8" : "#6366f1", // indigo-400/500
-    primaryTo: isDark ? "#c084fc" : "#a855f7", // purple-400/500
+    primaryFrom: isDark ? "#4fc4cf" : "#0e7c88", // brand teal
+    primaryTo: isDark ? "#2a8f99" : "#0b5f69",
     // axes/grid
-    border: isDark ? "#30343d" : "#e5e7eb",
-    tick: isDark ? "#9ca3af" : "#6b7280",
+    border: isDark ? "#232d33" : "#e4e7ec",
+    tick: isDark ? "#8fa1ab" : "#64748b",
     // tooltip + hover overlay
-    tooltipBg: isDark ? "#0b1220" : "#ffffff",
-    tooltipFg: isDark ? "#e5e7eb" : "#111827",
-    cursorFill: isDark ? "rgba(168,85,247,0.18)" : "rgba(99,102,241,0.12)",
+    tooltipBg: isDark ? "#141c22" : "#ffffff",
+    tooltipFg: isDark ? "#e6edf0" : "#0f172a",
+    cursorFill: isDark ? "rgba(63,184,196,0.12)" : "rgba(11,107,118,0.07)",
     // drop-shadow color
-    shadow: isDark ? "rgba(192,132,252,.35)" : "rgba(99,102,241,.28)",
+    shadow: isDark ? "rgba(63,184,196,.3)" : "rgba(11,107,118,.25)",
   };
 }

@@ -153,7 +153,7 @@ export default function CreateCreatorRequestDialog({ onCreated }) {
           <UploadCloud className="h-4 w-4" /> New Request
         </PermButton>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-lg border border-gray-300 dark:border-gray-800">
+      <DialogContent className="sm:max-w-lg border border-border">
         <DialogHeader>
           <DialogTitle>Become a Creator</DialogTitle>
         </DialogHeader>
@@ -195,7 +195,7 @@ export default function CreateCreatorRequestDialog({ onCreated }) {
                     variant="outline"
                     size="sm"
                     onClick={uploadToGcs}
-                    className="gap-2 border border-gray-200 dark:border-gray-700 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="gap-2 border border-border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
                   >
                     {uploading ? (
                       <Loader2 className="h-4 w-4 animate-spin" />

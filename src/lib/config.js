@@ -2,6 +2,7 @@
 const LS_KEYS = {
   baseUrl: 'baseUrl',
   token: 'token',
+  user: 'user',
 };
 
 /**
@@ -77,7 +78,7 @@ export function clearAuth() {
 function parseJwt(token) {
   try {
     const base64 = token.split('.')[1];
-    const json = atob(base64.replace(/-/g, '').replace(/_/g, '/'));
+    const json = atob(base64.replace(/-/g, '+').replace(/_/g, '/'));
     return JSON.parse(decodeURIComponent(escape(json)));
   } catch {
     return null;

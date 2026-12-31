@@ -32,7 +32,8 @@ export default function DataTable({
   defaultVisible,
   rightActions = null,
   leftActions = null,
-  rowKey = (row, i) => row.id ?? i,
+  rowKey = (row, i) => row._id ?? row.id ?? i,
+  loading = false,
   className = "",
   emptyMessage = "No data.",
   maxBodyHeight,
@@ -80,6 +81,23 @@ export default function DataTable({
   }, [columns, allKeys, lockedKeys, defaultVisible, storageKey, minVisible]);
 
   const [visible, setVisible] = React.useState(initialVisible);
+
+  // Columns usually arrive after the first render (schema is fetched async).
+  // useState ignores later initial values, so merge in any column we have not
+  // seen yet; otherwise the table stays stuck on "No columns selected".
+  React.useEffect(() => {
+    setVisible((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const k of allKeys) {
+        if (next[k] === undefined) {
+          next[k] = initialVisible[k] ?? true;
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [allKeys, initialVisible]);
 
   React.useEffect(() => {
     const v = { ...visible };
@@ -183,7 +201,7 @@ export default function DataTable({
     ({ row, i }) => (
       <tr
         key={rowKey(row, i)}
-        className="border-top border-gray-100 dark:border-gray-800 hover:bg-gray-50/60 dark:hover:bg-gray-800/50 transition-colors"
+        className="border-t border-border hover:bg-muted/50 transition-colors"
         onClick={() => onRowClick?.(row)}
         role={onRowClick ? 'button' : undefined}
         style={onRowClick ? { cursor: 'pointer' } : undefined}
@@ -201,6 +219,7 @@ export default function DataTable({
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8"
+                      aria-label="Row actions"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <IconDotsVertical className="h-4 w-4" />
@@ -208,7 +227,7 @@ export default function DataTable({
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
                     align="end"
-                    className="w-40 border border-gray-300 dark:border-gray-600"
+                    className="w-40 border border-border"
                   >
                     {can(model, "update") && (
                       <DropdownMenuItem
@@ -238,7 +257,7 @@ export default function DataTable({
                           e.stopPropagation();
                           handleDeleteClick(row);
                         }}
-                        className="gap-2 text-rose-600 focus:text-rose-600"
+                        className="gap-2 text-destructive focus:text-destructive"
                       >
                         <IconTrash className="h-4 w-4" /> Delete
                       </DropdownMenuItem>
@@ -259,7 +278,7 @@ export default function DataTable({
           return (
             <td
               key={col.key}
-              className="px-3 py-2 text-gray-800 dark:text-gray-100 max-w-[20rem] truncate overflow-hidden whitespace-nowrap"
+              className="px-3 py-2 text-foreground max-w-[20rem] truncate overflow-hidden whitespace-nowrap"
             >
               {value}
             </td>
@@ -274,15 +293,15 @@ export default function DataTable({
   return (
     <div className={["w-full", className].join(" ")}>
       {/* Header */}
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         {leftActions}
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 max-w-full items-center gap-2">
           {rightActions}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="outline"
-                className="gap-2 dark:border-gray-600 border border-gray-300"
+                className="gap-2 border border-border"
               >
                 <IconEye className="h-4 w-4" />
                 View
@@ -290,7 +309,7 @@ export default function DataTable({
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
-              className="w-56 dark:border-gray-600 border border-gray-300"
+              className="w-56 border border-border"
             >
               <DropdownMenuLabel>Toggle Columns</DropdownMenuLabel>
               <DropdownMenuSeparator />
@@ -326,7 +345,7 @@ export default function DataTable({
                 >
                   {col.label}
                   {col.hideable === false && (
-                    <span className="ml-1 text-xs text-gray-400">(locked)</span>
+                    <span className="ml-1 text-xs text-muted-foreground">(locked)</span>
                   )}
                 </DropdownMenuCheckboxItem>
               ))}
@@ -336,7 +355,7 @@ export default function DataTable({
       </div>
 
       {/* Table */}
-      <div className="rounded-sm border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
+      <div className="rounded-sm border border-border bg-card">
         <div
           ref={scrollContainerRef}
           className={[
@@ -347,13 +366,13 @@ export default function DataTable({
         >
           {activeCols.length > 0 ? (
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 dark:bg-gray-800/60">
+              <thead className="bg-muted">
                 <tr>
                   {activeCols.map((col) => (
                     <th
                       key={col.key}
                       className={[
-                        "px-3 py-2 min-w-[10rem] text-left font-semibold text-gray-700 dark:text-gray-200 capitalize",
+                        "px-3 py-2 min-w-[10rem] text-left font-semibold text-foreground/80 capitalize",
                         col.thClass || "",
                       ].join(" ")}
                     >
@@ -363,7 +382,17 @@ export default function DataTable({
                 </tr>
               </thead>
               <tbody>
-                {data.length > 0 ? (
+                {loading && data.length === 0 ? (
+                  Array.from({ length: 6 }).map((_, r) => (
+                    <tr key={`sk-${r}`} className="border-t border-border">
+                      {activeCols.map((col) => (
+                        <td key={col.key} className="px-3 py-3">
+                          <div className="h-4 w-full max-w-[12rem] animate-pulse rounded bg-muted" />
+                        </td>
+                      ))}
+                    </tr>
+                  ))
+                ) : data.length > 0 ? (
                   data.map((row, i) => (
                     <RenderRow key={rowKey(row, i)} row={row} i={i} />
                   ))
@@ -371,7 +400,7 @@ export default function DataTable({
                   <tr>
                     <td
                       colSpan={activeCols.length}
-                      className="px-4 py-8 text-center text-gray-500 dark:text-gray-400 max-w-[200px] truncate overflow-hidden whitespace-nowrap"
+                      className="px-4 py-10 text-center text-sm text-muted-foreground"
                     >
                       {emptyMessage}
                     </td>
@@ -380,7 +409,7 @@ export default function DataTable({
               </tbody>
             </table>
           ) : (
-            <div className="p-6 text-center text-sm text-gray-500 dark:text-gray-400">
+            <div className="p-6 text-center text-sm text-muted-foreground">
               No columns selected. Use <b>View</b> to show some.
             </div>
           )}
@@ -389,7 +418,7 @@ export default function DataTable({
           {hasNextPage && (
             <div
               ref={loadMoreRef}
-              className="flex justify-center py-4 text-gray-500 dark:text-gray-400"
+              className="flex justify-center py-4 text-muted-foreground"
             >
               {isFetchingNextPage ? "Loading more..." : "Scroll to load more"}
             </div>

@@ -170,7 +170,7 @@ export default function UserDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg w-[95%] p-0 border border-gray-300 dark:border-gray-800">
+      <DialogContent className="sm:max-w-lg w-[95%] p-0 border border-border">
         <DialogHeader className={"p-6 pb-0"}>
           <DialogTitle>{isEdit ? "Edit User" : "Create User"}</DialogTitle>
         </DialogHeader>
@@ -181,7 +181,7 @@ export default function UserDialog({
             <div className="space-y-1.5 ">
               <Label htmlFor="u-name">
                 Name{" "}
-                <span className="text-sm opacity-80 text-red-500">
+                <span className="text-sm opacity-80 text-destructive">
                   (required)
                 </span>
               </Label>
@@ -197,7 +197,7 @@ export default function UserDialog({
             <div className="space-y-1.5">
               <Label htmlFor="u-email">
                 Email{" "}
-                <span className="text-sm opacity-80 text-red-500">
+                <span className="text-sm opacity-80 text-destructive">
                   (required)
                 </span>
               </Label>
@@ -215,7 +215,7 @@ export default function UserDialog({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <Label htmlFor="u-password">
-                  Password <span className="text-sm opacity-80 text-gray-400">(optional)</span>
+                  Password <span className="text-sm opacity-80 text-muted-foreground">(optional)</span>
                 </Label>
                 <Input
                   id="u-password"
@@ -235,7 +235,7 @@ export default function UserDialog({
                   placeholder="••••••••"
                 />
                 {form.password && form.confirmPassword && form.password !== form.confirmPassword && (
-                  <p className="text-xs text-red-500 mt-1">Passwords do not match.</p>
+                  <p className="text-xs text-destructive mt-1">Passwords do not match.</p>
                 )}
               </div>
             </div>
@@ -247,7 +247,7 @@ export default function UserDialog({
               <div className="space-y-1.5">
                 <Label>
                   Role{" "}
-                  <span className="text-sm opacity-80 text-red-500">
+                  <span className="text-sm opacity-80 text-destructive">
                     (required)
                   </span>
                 </Label>

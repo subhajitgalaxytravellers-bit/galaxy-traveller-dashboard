@@ -328,7 +328,7 @@ export default function MultipleImageInput({
             return (
               <figure
                 key={url + idx}
-                className="relative overflow-hidden rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 aspect-square"
+                className="relative overflow-hidden rounded-lg border border-border bg-card aspect-square"
                 title={removeKey}
               >
                 <img
@@ -364,10 +364,10 @@ export default function MultipleImageInput({
             type="button"
             disabled={disabled || !canAddMore}
             className={[
-              "rounded-lg border border-dashed border-gray-300 dark:border-gray-700",
-              "hover:border-gray-400 dark:hover:border-gray-500",
-              "bg-white/60 dark:bg-gray-900/60",
-              "grid place-items-center text-sm text-gray-600 dark:text-gray-300",
+              "rounded-lg border border-dashed border-border",
+              "hover:border-border",
+              "bg-white/60",
+              "grid place-items-center text-sm text-foreground/80",
               tileSize,
               disabled || !canAddMore
                 ? "opacity-50 cursor-not-allowed"
@@ -405,16 +405,16 @@ export default function MultipleImageInput({
           <div
             onClick={openPicker}
             className={[
-              "mb-3 rounded-md border border-dashed border-gray-300 dark:border-gray-700",
-              "bg-white/60 dark:bg-gray-900/60 p-4 text-center",
-              "text-sm text-gray-600 dark:text-gray-300 cursor-pointer",
+              "mb-3 rounded-md border border-dashed border-border",
+              "bg-white/60 p-4 text-center",
+              "text-sm text-foreground/80 cursor-pointer",
             ].join(" ")}
           >
             Click to select images or use “Add more”.
           </div>
 
           {files.length === 0 ? (
-            <div className="text-sm text-gray-500">
+            <div className="text-sm text-muted-foreground">
               No new images selected yet.
             </div>
           ) : (
@@ -422,7 +422,7 @@ export default function MultipleImageInput({
               {files.map((it, idx) => (
                 <figure
                   key={idx}
-                  className="relative overflow-hidden rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 aspect-square"
+                  className="relative overflow-hidden rounded-lg border border-border bg-card aspect-square"
                   title={it.name}
                 >
                   <img
@@ -441,7 +441,7 @@ export default function MultipleImageInput({
                     </span>
                   )}
                   {it.status === "error" && (
-                    <span className="absolute left-1.5 bottom-1.5 text-[11px] px-1.5 py-0.5 rounded bg-red-600 text-white">
+                    <span className="absolute left-1.5 bottom-1.5 text-[11px] px-1.5 py-0.5 rounded bg-destructive text-white">
                       Failed
                     </span>
                   )}
@@ -478,7 +478,7 @@ export default function MultipleImageInput({
             <Button
               onClick={uploadAll}
               disabled={uploading || files.length === 0}
-              className="gap-2 bg-indigo-600 text-white hover:bg-indigo-700"
+              className="gap-2 bg-primary text-white hover:bg-primary/90"
             >
               <IconUpload className="h-4 w-4" />
               {uploading ? "Uploading…" : "Upload"}
