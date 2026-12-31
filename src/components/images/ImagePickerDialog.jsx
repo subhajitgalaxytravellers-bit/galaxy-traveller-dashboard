@@ -32,6 +32,29 @@ const ensureTrailingSlash = (p) => (p.endsWith("/") ? p : p + "/");
 const getDisplayName = (fullPath) =>
   (fullPath || "").replace(/\/$/, "").split("/").pop() || fullPath;
 
+// Can website visitors open this address?
+const loadsPublicly = (url) =>
+  new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(true);
+    img.onerror = () => resolve(false);
+    img.src = url;
+  });
+
+// The saved address only works for public files, and older uploads are private.
+async function makeImagePublic(item) {
+  try {
+    await api().post("/api/images/make-public", { path: item.name });
+  } catch (e) {
+    if (await loadsPublicly(item.publicUrl)) return; // it was public already
+    throw new Error(
+      `Could not make "${getDisplayName(item.name)}" public: ${
+        e?.message || "request failed"
+      }`
+    );
+  }
+}
+
 function FolderTile({ name, onOpen }) {
   return (
     <button
@@ -114,6 +137,8 @@ export default function ImagePickerDialog({
 
   const [selected, setSelected] = useState(() => new Set(initialSelected));
   const [selectedThumbs, setSelectedThumbs] = useState([]);
+  const [confirming, setConfirming] = useState(false);
+  const imagesByUrl = useRef(new Map()); // every image listed so far, by publicUrl
   const [pendingDelete, setPendingDelete] = useState(null); // image awaiting confirmation
   const [deletingName, setDeletingName] = useState(null);
 
@@ -140,6 +165,11 @@ export default function ImagePickerDialog({
         if (res.status !== 200) throw new Error(`Fetch failed ${res.status}`);
 
         const { data } = res;
+        for (const item of data.items || []) {
+          if (item.type === "image") {
+            imagesByUrl.current.set(item.publicUrl, item);
+          }
+        }
         if (append) setItems((prev) => [...prev, ...(data.items || [])]);
         else setItems(data.items || []);
         setNextPageToken(data.nextPageToken || null);
@@ -256,6 +286,21 @@ export default function ImagePickerDialog({
   async function handleConfirm() {
     const vals = Array.from(selected);
     if (!vals.length) return;
+    try {
+      setConfirming(true);
+      await Promise.all(
+        vals
+          .map((url) => imagesByUrl.current.get(url))
+          .filter(Boolean)
+          .map(makeImagePublic)
+      );
+    } catch (e) {
+      console.error("[make image public]", e);
+      toast.error(e.message);
+      return;
+    } finally {
+      setConfirming(false);
+    }
     onConfirm && onConfirm(vals);
     onOpenChange(false);
   }
@@ -312,7 +357,7 @@ export default function ImagePickerDialog({
                 {selectedThumbs.map((t) => (
                   <div key={t.url} className="relative w-12 h-12 flex-shrink-0">
                     <img
-                      src={t.url}
+                      src={imagesByUrl.current.get(t.url)?.url || t.url}
                       alt=""
                       className="h-12 w-12 object-cover rounded"
                     />
@@ -393,10 +438,10 @@ export default function ImagePickerDialog({
           <Button
             type="button"
             onClick={handleConfirm}
-            disabled={!selected.size}
+            disabled={!selected.size || confirming}
           >
             <IconCheck className="h-4 w-4 mr-1" />
-            Use
+            {confirming ? "Saving…" : "Use"}
           </Button>
         </DialogFooter>
 
